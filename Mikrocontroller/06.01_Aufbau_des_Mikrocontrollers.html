@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="de" xml:lang="de"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>2&nbsp; Aufbau des Mikrocontrollers – COIT-Skript</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../Mikrocontroller/06.02_Speicher_des_ESP32.html" rel="next">
+<link href="../Betriebssysteme/05.01_Betriebssysteme.html" rel="prev">
+<script src="../site_libs/cookie-consent/cookie-consent.js"></script>
+<link href="../site_libs/cookie-consent/cookie-consent.css" rel="stylesheet">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-45e894de60f2bf004f7a3ee64c65d5ac.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Keine Treffer",
+    "search-matching-documents-text": "Treffer",
+    "search-copy-link-title": "Link in die Suche kopieren",
+    "search-hide-matches-text": "Zusätzliche Treffer verbergen",
+    "search-more-match-text": "weitere Treffer in diesem Dokument",
+    "search-more-matches-text": "weitere Treffer in diesem Dokument",
+    "search-clear-button-title": "Zurücksetzen",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Abbrechen",
+    "search-submit-button-title": "Abschicken",
+    "search-label": "Suchen"
+  }
+}</script>
+
+<script type="text/javascript" charset="UTF-8">
+document.addEventListener('DOMContentLoaded', function () {
+cookieconsent.run({
+  "notice_banner_type":"simple",
+  "consent_type":"express",
+  "palette":"light",
+  "language":"en",
+  "page_load_consent_levels":["strictly-necessary"],
+  "notice_banner_reject_button_hide":false,
+  "preferences_center_close_button_hide":false,
+  "website_name":""
+  ,
+"language":"de"
+  });
+});
+</script> 
+  
+
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Seitenleiste umschalten" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../Mikrocontroller/06.01_Aufbau_des_Mikrocontrollers.html">6. Semester — Peripherie am Mikrocontroller</a></li><li class="breadcrumb-item"><a href="../Mikrocontroller/06.01_Aufbau_des_Mikrocontrollers.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Aufbau des Mikrocontrollers</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Seitenleiste umschalten" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Suchen" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">COIT-Skript</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/lg-eng/COIT-Skript" title="Quellcode" class="quarto-navigation-tool px-1" aria-label="Quellcode" target="_blank"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Download" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Download"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="../COIT-Skript.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Download PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="../COIT-Skript.docx">
+              <i class="bi bi-file-word pe-1"></i>
+            Download Docx
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Suchen"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Willkommen zum Skript</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">5. Semester — Betriebssysteme</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Betriebssysteme/05.01_Betriebssysteme.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Betriebssysteme</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">6. Semester — Peripherie am Mikrocontroller</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Mikrocontroller/06.01_Aufbau_des_Mikrocontrollers.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Aufbau des Mikrocontrollers</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Mikrocontroller/06.02_Speicher_des_ESP32.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Speicher des ESP32</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Anhang/xx_Appendix.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Anhang</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Anhang/xx_Lehrstoffverteilung.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lehrstoffverteilung COIT — Wochenplan nach Lehrplan</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Anhang/xx_Outline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Konzept und Arbeitsgrundlage</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Anhang/xx_Inhalte_Altstand.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Themenübersicht (Altstand)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active" data-toc-expanded="4">
+    <h2 id="toc-title">Inhaltsverzeichnis</h2>
+   
+  <ul>
+  <li><a href="#sec-mc-aufbau-was" id="toc-sec-mc-aufbau-was" class="nav-link active" data-scroll-target="#sec-mc-aufbau-was"><span class="header-section-number">2.1</span> Was ein Mikrocontroller ist</a></li>
+  <li><a href="#sec-mc-aufbau-blockbild" id="toc-sec-mc-aufbau-blockbild" class="nav-link" data-scroll-target="#sec-mc-aufbau-blockbild"><span class="header-section-number">2.2</span> Das Blockbild</a></li>
+  <li><a href="#sec-mc-aufbau-cpu" id="toc-sec-mc-aufbau-cpu" class="nav-link" data-scroll-target="#sec-mc-aufbau-cpu"><span class="header-section-number">2.3</span> Die Zentraleinheit</a></li>
+  <li><a href="#sec-mc-aufbau-speicher" id="toc-sec-mc-aufbau-speicher" class="nav-link" data-scroll-target="#sec-mc-aufbau-speicher"><span class="header-section-number">2.4</span> Die drei Speicherblöcke</a></li>
+  <li><a href="#sec-mc-aufbau-bus" id="toc-sec-mc-aufbau-bus" class="nav-link" data-scroll-target="#sec-mc-aufbau-bus"><span class="header-section-number">2.5</span> Der interne Bus</a></li>
+  <li><a href="#sec-mc-aufbau-peripherie" id="toc-sec-mc-aufbau-peripherie" class="nav-link" data-scroll-target="#sec-mc-aufbau-peripherie"><span class="header-section-number">2.6</span> Die Peripherieblöcke</a>
+  <ul>
+  <li><a href="#sec-mc-aufbau-gpio" id="toc-sec-mc-aufbau-gpio" class="nav-link" data-scroll-target="#sec-mc-aufbau-gpio"><span class="header-section-number">2.6.1</span> Digitale Ports und PWM</a></li>
+  <li><a href="#sec-mc-aufbau-adc" id="toc-sec-mc-aufbau-adc" class="nav-link" data-scroll-target="#sec-mc-aufbau-adc"><span class="header-section-number">2.6.2</span> Analog-Digital-Wandler</a></li>
+  <li><a href="#sec-mc-aufbau-timer" id="toc-sec-mc-aufbau-timer" class="nav-link" data-scroll-target="#sec-mc-aufbau-timer"><span class="header-section-number">2.6.3</span> Timer und Zähler</a></li>
+  <li><a href="#sec-mc-aufbau-interrupt" id="toc-sec-mc-aufbau-interrupt" class="nav-link" data-scroll-target="#sec-mc-aufbau-interrupt"><span class="header-section-number">2.6.4</span> Interrupt-Controller</a></li>
+  </ul></li>
+  <li><a href="#sec-mc-aufbau-schnittstellen" id="toc-sec-mc-aufbau-schnittstellen" class="nav-link" data-scroll-target="#sec-mc-aufbau-schnittstellen"><span class="header-section-number">2.7</span> Serielle Schnittstellen</a>
+  <ul>
+  <li><a href="#sec-mc-aufbau-seriell-parallel" id="toc-sec-mc-aufbau-seriell-parallel" class="nav-link" data-scroll-target="#sec-mc-aufbau-seriell-parallel"><span class="header-section-number">2.7.1</span> Parallel oder seriell</a></li>
+  <li><a href="#sec-mc-aufbau-takt" id="toc-sec-mc-aufbau-takt" class="nav-link" data-scroll-target="#sec-mc-aufbau-takt"><span class="header-section-number">2.7.2</span> Asynchron oder getaktet</a></li>
+  <li><a href="#sec-mc-aufbau-uart" id="toc-sec-mc-aufbau-uart" class="nav-link" data-scroll-target="#sec-mc-aufbau-uart"><span class="header-section-number">2.7.3</span> UART — die Verbindung zum PC</a></li>
+  <li><a href="#sec-mc-aufbau-i2c" id="toc-sec-mc-aufbau-i2c" class="nav-link" data-scroll-target="#sec-mc-aufbau-i2c"><span class="header-section-number">2.7.4</span> I²C — zwei Leitungen für viele Teilnehmer</a></li>
+  <li><a href="#sec-mc-aufbau-spi" id="toc-sec-mc-aufbau-spi" class="nav-link" data-scroll-target="#sec-mc-aufbau-spi"><span class="header-section-number">2.7.5</span> SPI — getaktet und schnell</a></li>
+  <li><a href="#sec-mc-aufbau-onewire" id="toc-sec-mc-aufbau-onewire" class="nav-link" data-scroll-target="#sec-mc-aufbau-onewire"><span class="header-section-number">2.7.6</span> 1-Wire — ein Kontakt für den Sensor</a></li>
+  <li><a href="#sec-mc-aufbau-can" id="toc-sec-mc-aufbau-can" class="nav-link" data-scroll-target="#sec-mc-aufbau-can"><span class="header-section-number">2.7.7</span> CAN — Botschaften statt Adressen</a></li>
+  <li><a href="#sec-mc-aufbau-vergleich" id="toc-sec-mc-aufbau-vergleich" class="nav-link" data-scroll-target="#sec-mc-aufbau-vergleich"><span class="header-section-number">2.7.8</span> Die Schnittstellen im Vergleich</a></li>
+  <li><a href="#sec-mc-aufbau-einsatz" id="toc-sec-mc-aufbau-einsatz" class="nav-link" data-scroll-target="#sec-mc-aufbau-einsatz"><span class="header-section-number">2.7.9</span> Wo die Schnittstellen im Semester gebraucht werden</a></li>
+  </ul></li>
+  <li><a href="#sec-mc-aufbau-zusammenwirken" id="toc-sec-mc-aufbau-zusammenwirken" class="nav-link" data-scroll-target="#sec-mc-aufbau-zusammenwirken"><span class="header-section-number">2.8</span> Wie die Blöcke zusammenarbeiten</a></li>
+  <li><a href="#sec-mc-aufbau-fragen" id="toc-sec-mc-aufbau-fragen" class="nav-link" data-scroll-target="#sec-mc-aufbau-fragen"><span class="header-section-number">2.9</span> Verständnisfragen</a></li>
+  <li><a href="#sec-mc-aufbau-lab" id="toc-sec-mc-aufbau-lab" class="nav-link" data-scroll-target="#sec-mc-aufbau-lab"><span class="header-section-number">2.10</span> Übung: Board-Steckbrief</a>
+  <ul>
+  <li><a href="#sec-mc-aufbau-lab-1" id="toc-sec-mc-aufbau-lab-1" class="nav-link" data-scroll-target="#sec-mc-aufbau-lab-1"><span class="header-section-number">2.10.1</span> Schritt 1 — Projekt anlegen und melden</a></li>
+  <li><a href="#sec-mc-aufbau-lab-2" id="toc-sec-mc-aufbau-lab-2" class="nav-link" data-scroll-target="#sec-mc-aufbau-lab-2"><span class="header-section-number">2.10.2</span> Schritt 2 — Board auslesen</a></li>
+  <li><a href="#sec-mc-aufbau-lab-3" id="toc-sec-mc-aufbau-lab-3" class="nav-link" data-scroll-target="#sec-mc-aufbau-lab-3"><span class="header-section-number">2.10.3</span> Schritt 3 — Pin schalten</a></li>
+  <li><a href="#sec-mc-aufbau-lab-4" id="toc-sec-mc-aufbau-lab-4" class="nav-link" data-scroll-target="#sec-mc-aufbau-lab-4"><span class="header-section-number">2.10.4</span> Schritt 4 — Bus absuchen</a></li>
+  <li><a href="#sec-mc-aufbau-lab-abgabe" id="toc-sec-mc-aufbau-lab-abgabe" class="nav-link" data-scroll-target="#sec-mc-aufbau-lab-abgabe"><span class="header-section-number">2.10.5</span> Messwerttabelle und Abgabe</a></li>
+  </ul></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/lg-eng/COIT-Skript/issues/new" target="_blank" class="toc-action"><i class="bi bi-github"></i>Problem melden</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../Mikrocontroller/06.01_Aufbau_des_Mikrocontrollers.html">6. Semester — Peripherie am Mikrocontroller</a></li><li class="breadcrumb-item"><a href="../Mikrocontroller/06.01_Aufbau_des_Mikrocontrollers.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Aufbau des Mikrocontrollers</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-mc-aufbau" class="quarto-section-identifier"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Aufbau des Mikrocontrollers</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><strong>Lernziele</strong></p>
+<ul>
+<li>das Blockbild eines Mikrocontrollers erklären</li>
+<li>die Blöcke des ESP32 einer Aufgabe und einem Pin zuordnen</li>
+<li>UART, I²C, SPI, 1-Wire und CAN nach Leitungen und Takt trennen</li>
+<li>das eigene Board auslesen und dokumentieren</li>
+</ul>
+<p>Ein Mikrocontroller ist ein Rechner auf einem Chip: Rechenwerk, Speicher, Takt und die Anschlüsse. Das Kapitel baut das Blockbild Block für Block auf, vertieft die seriellen Schnittstellen und verweist für die Speicher auf das Kapitel <a href="06.02_Speicher_des_ESP32.html">Speicher des ESP32</a>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Hinweis</span>Ablauf der Sitzung
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<table class="table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Zeit</th>
+<th>Phase</th>
+<th>Inhalt</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0–5 min</td>
+<td>Einstieg</td>
+<td>Board herumgeben: Chip, Pins und Buchsen zählen, „was steckt drin” sammeln</td>
+</tr>
+<tr class="even">
+<td>5–25 min</td>
+<td>Kurzinput</td>
+<td>Blockbild, Speicherblöcke, Peripherie, serielle Schnittstellen</td>
+</tr>
+<tr class="odd">
+<td>25–45 min</td>
+<td>Übung Board-Steckbrief</td>
+<td>vier Schritte: melden, auslesen, schalten, Bus absuchen</td>
+</tr>
+<tr class="even">
+<td>45–50 min</td>
+<td>Vergleich und Abgabe</td>
+<td>Tabellen vergleichen, Abgabe in <code>03 ESP Aufbau/</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<section id="sec-mc-aufbau-was" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="sec-mc-aufbau-was"><span class="header-section-number">2.1</span> Was ein Mikrocontroller ist</h2>
+<p>Ein Mikrocontroller enthält auf einem Chip, wofür ein PC mehrere Bauteile braucht: Prozessor, Speicher, Takt und Ein-/Ausgabe. Er hat kein Betriebssystem und kein Laufwerk; nach dem Einschalten führt er genau ein Programm aus, immer wieder.</p>
+<table class="table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>PC</th>
+<th>Mikrocontroller</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Programm</td>
+<td>Datei auf dem Laufwerk, vom Betriebssystem gestartet</td>
+<td>fest im Flash, startet nach dem Reset von selbst</td>
+</tr>
+<tr class="even">
+<td>Betriebssystem</td>
+<td>ja, mit Treibern und Mehrbenutzerbetrieb</td>
+<td>nein, der Sketch spricht die Hardware direkt an</td>
+</tr>
+<tr class="odd">
+<td>Anschlüsse</td>
+<td>USB, HDMI, Netzwerk</td>
+<td>Pins mit wenigen Milliampere, ein USB-Anschluss zum Programmieren</td>
+</tr>
+<tr class="even">
+<td>typische Aufgabe</td>
+<td>rechnen, darstellen, verwalten</td>
+<td>messen, entscheiden, schalten</td>
+</tr>
+</tbody>
+</table>
+<p>Der Unterschied, der beim Programmieren zählt: <strong>Was der Sketch nicht selbst einrichtet, ist am Board nicht eingerichtet.</strong> Es gibt keine Systemeinstellung, die eine fehlende Zeile im Code ersetzt.</p>
+</section>
+<section id="sec-mc-aufbau-blockbild" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="sec-mc-aufbau-blockbild"><span class="header-section-number">2.2</span> Das Blockbild</h2>
+<p>Das Bild zeigt die Blöcke und ihre Verbindung; die gestrichelte Linie ist die Grenze des Chips.</p>
+<div id="fig-mc-aufbau" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-mc-aufbau-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/Aufbau_Mikrocontroller.png" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-mc-aufbau-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Abbildung&nbsp;2.1: Blockbild eines Mikrocontrollers: oben Zentraleinheit und Speicher, in der Mitte der interne Bus, unten Peripherie und Schnittstellen. Der Block der seriellen Schnittstellen ist um I²C, SPI, 1-Wire und CAN erweitert. Eigene Darstellung (CC BY).
+</figcaption>
+</figure>
+</div>
+<table class="table">
+<thead>
+<tr class="header">
+<th>Block</th>
+<th>Aufgabe</th>
+<th>im ESP32</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Zentraleinheit (CPU)</td>
+<td>Befehle holen, rechnen, Ablauf steuern</td>
+<td>zwei Kerne bis 240 MHz, <code>loop()</code> läuft auf Kern 1</td>
+</tr>
+<tr class="even">
+<td>Flash</td>
+<td>Programm, Konstanten, Texte</td>
+<td>4 MB extern, zwei App-Slots (<a href="06.02_Speicher_des_ESP32.html#sec-mc-flash">Flash und Partitionen</a>)</td>
+</tr>
+<tr class="odd">
+<td>NVS / EEPROM</td>
+<td>wenige Werte, die bleiben sollen</td>
+<td>20 kB Partition, Zugriff über <code>Preferences</code> (<a href="06.02_Speicher_des_ESP32.html#sec-mc-nvs">NVS oder Dateisystem</a>)</td>
+</tr>
+<tr class="even">
+<td>SRAM</td>
+<td>laufende Daten, Stack, Heap</td>
+<td>520 kB, rund 300 kB nutzbar (<a href="06.02_Speicher_des_ESP32.html#sec-mc-stack-heap">Stack und Heap</a>)</td>
+</tr>
+<tr class="odd">
+<td>interner Bus</td>
+<td>verbindet alle Blöcke, überträgt Adresse, Daten und Steuerung</td>
+<td>mehrere Busse und eine Matrix, die Zugriffe verteilt</td>
+</tr>
+<tr class="even">
+<td>I/O-Ports</td>
+<td>digitale Ein- und Ausgabe, PWM</td>
+<td>GPIO 0 bis 39, davon 34 bis 39 nur als Eingang</td>
+</tr>
+<tr class="odd">
+<td>Analog-Digital-Wandler</td>
+<td>Spannung in eine Zahl wandeln</td>
+<td>12 Bit, 0 bis 3,3 V</td>
+</tr>
+<tr class="even">
+<td>Timer / Zähler</td>
+<td>Zeitbasis, PWM, Zählpulse</td>
+<td>vier 64-Bit-Timer, LEDC für PWM</td>
+</tr>
+<tr class="odd">
+<td>Interrupt-Controller</td>
+<td>unterbricht das Programm bei einem Ereignis</td>
+<td>jede GPIO kann einen Interrupt auslösen</td>
+</tr>
+<tr class="even">
+<td>serielle Schnittstellen</td>
+<td>Daten zu anderen Systemen</td>
+<td>3 × UART, 2 × I²C, SPI, CAN (TWAI), 1-Wire per Software</td>
+</tr>
+</tbody>
+</table>
+<p>Zwei Regeln zum Lesen des Bildes:</p>
+<ul>
+<li><strong>Jeder Block hat Register.</strong> Die CPU schreibt einen Wert in ein Register, der Block ändert daraufhin seinen Zustand. Bibliotheken wie <code>Wire</code> oder <code>OneWire</code> machen nichts anderes als diese Register zu schreiben und zu lesen.</li>
+<li><strong>Alles hängt am Bus.</strong> Kein Block redet am Bus vorbei mit einem anderen; deshalb ist der Bus die häufigste Ursache, wenn zwei Blöcke einander nicht finden.</li>
+</ul>
+</section>
+<section id="sec-mc-aufbau-cpu" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="sec-mc-aufbau-cpu"><span class="header-section-number">2.3</span> Die Zentraleinheit</h2>
+<table class="table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Teil</th>
+<th>Aufgabe</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Steuerwerk</td>
+<td>holt den nächsten Befehl, entschlüsselt ihn und gibt die Schritte an die übrigen Teile</td>
+</tr>
+<tr class="even">
+<td>Rechenwerk (ALU)</td>
+<td>addiert, vergleicht, verknüpft bitweise</td>
+</tr>
+<tr class="odd">
+<td>Register</td>
+<td>schnellster Speicher: Akkumulator für Zwischenwerte, Steuerregister für Einstellungen, Befehlszähler für die nächste Adresse</td>
+</tr>
+<tr class="even">
+<td>Takt</td>
+<td>gibt den Schritt vor; 240 MHz sind 240 Millionen Schritte je Sekunde</td>
+</tr>
+</tbody>
+</table>
+<p>Der ESP32 hat zwei Kerne. <code>setup()</code> und <code>loop()</code> laufen auf Kern 1, der WLAN- und Bluetooth-Stack auf Kern 0. Ein <code>delay(1000)</code> hält deshalb nur den eigenen Sketch an: der Funkteil arbeitet weiter, Antworten verschickt der Sketch aber erst nach dem Warten — genau die Grenze, die in W40 gemessen wird.</p>
+</section>
+<section id="sec-mc-aufbau-speicher" class="level2" data-number="2.4">
+<h2 data-number="2.4" class="anchored" data-anchor-id="sec-mc-aufbau-speicher"><span class="header-section-number">2.4</span> Die drei Speicherblöcke</h2>
+<table class="table">
+<thead>
+<tr class="header">
+<th>Block</th>
+<th>behält den Inhalt</th>
+<th>Inhalt</th>
+<th>Einzelheiten</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Flash</td>
+<td>nach dem Ausschalten</td>
+<td>Programm, Konstanten, Texte</td>
+<td><a href="06.02_Speicher_des_ESP32.html#sec-mc-flash">Flash und Partitionen</a></td>
+</tr>
+<tr class="even">
+<td>NVS / EEPROM</td>
+<td>nach dem Ausschalten</td>
+<td>Zähler, Kalibrierwerte, Einstellungen</td>
+<td><a href="06.02_Speicher_des_ESP32.html#sec-mc-nvs">NVS oder Dateisystem</a></td>
+</tr>
+<tr class="odd">
+<td>SRAM</td>
+<td>nur im Betrieb</td>
+<td>globale Variablen, Stack, Heap</td>
+<td><a href="06.02_Speicher_des_ESP32.html#sec-mc-stack-heap">Stack und Heap</a></td>
+</tr>
+</tbody>
+</table>
+<p>Merksatz: <strong>Programm in den Flash, Bleibendes ins NVS, Arbeitendes ins SRAM.</strong> Warum das SRAM die knappe Ressource ist und was bei Überlauf passiert, steht im Kapitel <a href="06.02_Speicher_des_ESP32.html">Speicher des ESP32</a>.</p>
+</section>
+<section id="sec-mc-aufbau-bus" class="level2" data-number="2.5">
+<h2 data-number="2.5" class="anchored" data-anchor-id="sec-mc-aufbau-bus"><span class="header-section-number">2.5</span> Der interne Bus</h2>
+<p>Ein Bus ist eine Gruppe von Leitungen, die sich alle Blöcke teilen.</p>
+<table class="table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Teil des Busses</th>
+<th>überträgt</th>
+<th>Beispiel</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Adressleitungen</td>
+<td>welcher Block oder welche Speicherzelle gemeint ist</td>
+<td>Adresse eines Registers</td>
+</tr>
+<tr class="even">
+<td>Datenleitungen</td>
+<td>den eigentlichen Wert</td>
+<td>8, 16 oder 32 Bit gleichzeitig</td>
+</tr>
+<tr class="odd">
+<td>Steuerleitungen</td>
+<td>ob gelesen oder geschrieben wird und wann</td>
+<td>Lesen, Schreiben, Takt, Interrupt</td>
+</tr>
+</tbody>
+</table>
+<p>Der ESP32 hat nicht einen Bus, sondern mehrere (APB, AHB) und eine Matrix, die Zugriffe zwischen Kernen, Speicher und Peripherie verteilt. Für den Sketch ist das unsichtbar; sichtbar wird es erst, wenn zwei Blöcke dieselben Pins beanspruchen.</p>
+<p><strong>Bus ist nicht Netzwerk.</strong> Der interne Bus liegt im Gehäuse, seine Länge zählt in Millimetern. Was aus dem Gehäuse hinausgeht, läuft über Pins und eine der Schnittstellen aus dem nächsten Abschnitt.</p>
+</section>
+<section id="sec-mc-aufbau-peripherie" class="level2" data-number="2.6">
+<h2 data-number="2.6" class="anchored" data-anchor-id="sec-mc-aufbau-peripherie"><span class="header-section-number">2.6</span> Die Peripherieblöcke</h2>
+<section id="sec-mc-aufbau-gpio" class="level3" data-number="2.6.1">
+<h3 data-number="2.6.1" class="anchored" data-anchor-id="sec-mc-aufbau-gpio"><span class="header-section-number">2.6.1</span> Digitale Ports und PWM</h3>
+<ul>
+<li>Ein GPIO-Pin kennt zwei Zustände: HIGH (3,3 V) und LOW (0 V). <code>pinMode()</code> richtet ihn ein, <code>digitalWrite()</code> setzt ihn, <code>digitalRead()</code> liest ihn.</li>
+<li><strong>Nicht jeder Pin ist gleich:</strong> GPIO 34 bis 39 sind reine Eingänge ohne Ausgangstreiber.</li>
+<li><strong>Strom:</strong> ein Pin liefert wenige Milliampere (Richtwert 12 mA). Eine LED braucht einen Vorwiderstand, ein Motor oder Relais einen Transistor (W25).</li>
+<li><strong>PWM</strong> schaltet einen Pin schnell ein und aus; das Tastverhältnis ergibt einen Mittelwert zwischen 0 V und 3,3 V. Erzeugt wird das im Block LEDC, nicht in der CPU: <code>ledcWrite()</code>.</li>
+<li><strong>Pegel:</strong> 3,3 V. Ein Bauteil, das 5 V am Eingang erwartet, braucht einen Pegelwandler; 5 V direkt am Pin zerstören ihn.</li>
+<li><strong>Zuordnung:</strong> welche Pin-Nummer auf welcher Position des DevKits liegt, steht auf der Platine aufgedruckt — die Nummer im Sketch ist die GPIO-Nummer, nicht die Position.</li>
+</ul>
+</section>
+<section id="sec-mc-aufbau-adc" class="level3" data-number="2.6.2">
+<h3 data-number="2.6.2" class="anchored" data-anchor-id="sec-mc-aufbau-adc"><span class="header-section-number">2.6.2</span> Analog-Digital-Wandler</h3>
+<ul>
+<li>Wandelt eine Spannung in eine Zahl: 0 bis 3,3 V ergeben 0 bis 4095 (12 Bit). Ein Schritt entspricht 3,3 V geteilt durch 4096, also rund 0,8 mV.</li>
+<li><code>analogRead()</code> liefert den Rohwert, <code>analogReadMilliVolts()</code> rechnet ihn auf Millivolt um.</li>
+<li><strong>Die ADC-Eingänge liegen auf GPIO 32 bis 39 sowie auf GPIO 0, 2, 4, 12 bis 15, 25 bis 27.</strong> Der zweite Wandler (ADC2) ist bei aktiver Funkverbindung nicht nutzbar: <code>analogRead()</code> liefert dann dauerhaft 4095. Für die Station ab W32 bleiben nur GPIO 32 bis 39.</li>
+<li>Zwei Pins (GPIO 25, 26) geben über einen Digital-Analog-Wandler eine echte Spannung aus.</li>
+</ul>
+</section>
+<section id="sec-mc-aufbau-timer" class="level3" data-number="2.6.3">
+<h3 data-number="2.6.3" class="anchored" data-anchor-id="sec-mc-aufbau-timer"><span class="header-section-number">2.6.3</span> Timer und Zähler</h3>
+<ul>
+<li>Zählt Takte, teilt sie über einen Vorteiler (Prescaler) herunter und meldet bei Überlauf ein Ereignis.</li>
+<li><code>millis()</code> ist die Zeitbasis der Arduino-Umgebung, <code>delay()</code> wartet auf derselben Basis. Periodische Aufgaben ohne Blockieren: <code>if (millis() - letzte &gt;= 500) { letzte = millis(); … }</code>.</li>
+<li>Der ESP32 hat vier 64-Bit-Timer; der LEDC-Block für PWM hat eigene Zähler.</li>
+</ul>
+</section>
+<section id="sec-mc-aufbau-interrupt" class="level3" data-number="2.6.4">
+<h3 data-number="2.6.4" class="anchored" data-anchor-id="sec-mc-aufbau-interrupt"><span class="header-section-number">2.6.4</span> Interrupt-Controller</h3>
+<ul>
+<li>Ein Ereignis — steigende Flanke an einem Pin, Timer-Überlauf, Zeichen im UART — unterbricht das laufende Programm. Die CPU springt in eine Behandlungsroutine (ISR) und kehrt danach zurück.</li>
+<li><strong>In der ISR so wenig wie möglich tun:</strong> eine Variable setzen, die im <code>loop()</code> ausgewertet wird. Eine ISR mit <code>delay()</code> oder <code>Serial.print()</code> blockiert das Board.</li>
+<li>Gemeinsam genutzte Variablen <code>volatile</code> deklarieren, sonst optimiert der Compiler den Zugriff weg.</li>
+</ul>
+</section>
+</section>
+<section id="sec-mc-aufbau-schnittstellen" class="level2" data-number="2.7">
+<h2 data-number="2.7" class="anchored" data-anchor-id="sec-mc-aufbau-schnittstellen"><span class="header-section-number">2.7</span> Serielle Schnittstellen</h2>
+<p>Über die Pins spricht der Mikrocontroller mit der Außenwelt, und fast alle diese Verbindungen sind seriell: die Bits gehen nacheinander über eine Leitung. Im Blockbild ist das eine Sammelstelle — UART, I²C, SPI, 1-Wire und CAN sitzen im gleichen Gehäuse, unterscheiden sich aber in Leitungszahl, Takt und Adressierung.</p>
+<section id="sec-mc-aufbau-seriell-parallel" class="level3" data-number="2.7.1">
+<h3 data-number="2.7.1" class="anchored" data-anchor-id="sec-mc-aufbau-seriell-parallel"><span class="header-section-number">2.7.1</span> Parallel oder seriell</h3>
+<table class="table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>parallel</th>
+<th>seriell</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Leitungen</td>
+<td>eine je Bit, etwa 8 Datenleitungen</td>
+<td>eine Datenleitung, Bits nacheinander</td>
+</tr>
+<tr class="even">
+<td>Takt</td>
+<td>gemeinsamer Takt, alle Bits gleichzeitig</td>
+<td>eigener Takt oder vereinbarte Bitrate</td>
+</tr>
+<tr class="odd">
+<td>Strecke</td>
+<td>kurz, im Gehäuse oder auf der Platine</td>
+<td>Meter über Kabel</td>
+</tr>
+<tr class="even">
+<td>Beispiel</td>
+<td>interner Bus im Blockbild</td>
+<td>UART, I²C, SPI, 1-Wire, CAN</td>
+</tr>
+</tbody>
+</table>
+<p>Der interne Bus ist parallel, alles was über einen Stecker geht ist seriell.</p>
+</section>
+<section id="sec-mc-aufbau-takt" class="level3" data-number="2.7.2">
+<h3 data-number="2.7.2" class="anchored" data-anchor-id="sec-mc-aufbau-takt"><span class="header-section-number">2.7.2</span> Asynchron oder getaktet</h3>
+<ul>
+<li><strong>Asynchron (UART, 1-Wire, CAN):</strong> es gibt keine Taktleitung. Sender und Empfänger halten dieselbe Bitrate ein; bei UART steht die Baudrate in beiden Sketchen.</li>
+<li><strong>Getaktet (I²C, SPI):</strong> eine Seite gibt den Takt vor (Master), die andere übernimmt ihn. Ein Abgleich der Bitrate entfällt.</li>
+<li><strong>Pegel und Codierung</strong> legt die Schnittstelle fest: I²C arbeitet mit offenen Kollektoren und Pull-up-Widerständen, CAN differentiell mit zwei verdrillten Leitungen.</li>
+</ul>
+</section>
+<section id="sec-mc-aufbau-uart" class="level3" data-number="2.7.3">
+<h3 data-number="2.7.3" class="anchored" data-anchor-id="sec-mc-aufbau-uart"><span class="header-section-number">2.7.3</span> UART — die Verbindung zum PC</h3>
+<ul>
+<li>Zwei Datenleitungen, gekreuzt: <code>TX</code> des einen an <code>RX</code> des anderen, dazu <code>GND</code>. Kein Takt, feste Baudrate — im Skriptum 115200.</li>
+<li>Rahmen je Zeichen: Startbit, 8 Datenbits, Stoppbit, also 10 Bit für ein Byte und rund 11 500 Zeichen je Sekunde.</li>
+<li><strong>Im Unterricht:</strong> <code>Serial</code> über den USB-Serial-Wandler zum Serial Monitor, Board zu Board im
+<ol start="7" type="1">
+<li>Semester (W6), PC als zweites System (W9).</li>
+</ol></li>
+<li>Typischer Fehler: verschiedene Baudraten ergeben Zeichensalat statt Text.</li>
+</ul>
+</section>
+<section id="sec-mc-aufbau-i2c" class="level3" data-number="2.7.4">
+<h3 data-number="2.7.4" class="anchored" data-anchor-id="sec-mc-aufbau-i2c"><span class="header-section-number">2.7.4</span> I²C — zwei Leitungen für viele Teilnehmer</h3>
+<ul>
+<li>Zwei Leitungen: <code>SDA</code> für Daten und <code>SCL</code> für den Takt, dazu die Versorgung. Beim ESP32 standardmäßig GPIO 21 und GPIO 22.</li>
+<li>Beide Leitungen sind offene Kollektoren: <strong>Pull-up-Widerstände gegen 3,3 V sind Pflicht</strong> (typisch 4,7 kΩ; viele Sensormodule bringen sie mit).</li>
+<li>Jeder Teilnehmer hat eine Adresse (7 Bit, nutzbar sind 0x08 bis 0x77). Der Master gibt Takt und Adresse vor, der Angesprochene bestätigt mit einem Quittungsbit.</li>
+<li>Geschwindigkeit: 100 kbit/s im Standardbetrieb, 400 kbit/s im Fast Mode.</li>
+<li>Im Sketch: <code>Wire</code> mit <code>beginTransmission()</code>, <code>write()</code>, <code>endTransmission()</code> und <code>requestFrom()</code>. Die Adresse steht im Datenblatt des Moduls.</li>
+</ul>
+</section>
+<section id="sec-mc-aufbau-spi" class="level3" data-number="2.7.5">
+<h3 data-number="2.7.5" class="anchored" data-anchor-id="sec-mc-aufbau-spi"><span class="header-section-number">2.7.5</span> SPI — getaktet und schnell</h3>
+<ul>
+<li>Vier Leitungen: <code>SCK</code> für den Takt, <code>MOSI</code> vom Master zum Gerät, <code>MISO</code> vom Gerät zum Master, <code>CS</code> als Auswahlleitung je Gerät.</li>
+<li><strong>Auswahl über <code>CS</code>:</strong> der Master zieht die Leitung des gemeinten Geräts auf LOW, die übrigen bleiben HIGH und schweigen. Eine Adresse im Datenverkehr gibt es nicht.</li>
+<li>Senden und Empfangen laufen gleichzeitig über zwei Datenleitungen; üblich sind einige MHz bis wenige 10 MHz.</li>
+<li><strong>Im Unterricht</strong> nur als Ausblick: SD-Karte oder Display. Die Übungen des Semesters kommen ohne SPI aus.</li>
+</ul>
+</section>
+<section id="sec-mc-aufbau-onewire" class="level3" data-number="2.7.6">
+<h3 data-number="2.7.6" class="anchored" data-anchor-id="sec-mc-aufbau-onewire"><span class="header-section-number">2.7.6</span> 1-Wire — ein Kontakt für den Sensor</h3>
+<ul>
+<li>Eine Datenleitung, dazu <code>GND</code> und Versorgung. Dieselbe Leitung trägt Takt und Daten; das Timing erzeugt die Software (Bibliothek <code>OneWire</code>), der ESP32 hat dafür keinen eigenen Block im Gehäuse.</li>
+<li><strong>Pull-up 4,7 kΩ gegen 3,3 V ist Pflicht</strong>, sonst findet der Bus kein Gerät.</li>
+<li>Jedes Gerät trägt eine 64-Bit-ROM-Adresse; mehrere DS18B20 an einer Leitung lassen sich damit unterscheiden.</li>
+<li><strong>Im Unterricht:</strong> der einzige Sensor der Klasse, DS18B20 in W29 (4,7 kΩ, ROM-Adresse auslesen, Temperatur lesen). Bei 12 Bit Auflösung dauert eine Wandlung bis 750 ms.</li>
+</ul>
+</section>
+<section id="sec-mc-aufbau-can" class="level3" data-number="2.7.7">
+<h3 data-number="2.7.7" class="anchored" data-anchor-id="sec-mc-aufbau-can"><span class="header-section-number">2.7.7</span> CAN — Botschaften statt Adressen</h3>
+<ul>
+<li>Zwei verdrillte Leitungen, <code>CAN_H</code> und <code>CAN_L</code>, differentiell übertragen: eine Störung wirkt auf beide Leitungen gleich und fällt in der Differenz heraus. Deshalb sind einige Meter im Fahrzeug und in Anlagen möglich.</li>
+<li>Statt einer Geräteadresse trägt jede Botschaft eine Kennung (11 Bit, erweitert 29 Bit). Bis 1 Mbit/s auf kurzen Strecken, weniger auf langen.</li>
+<li>Prüfsumme und Quittung sind Teil des Protokolls; ein Fehler auf der Leitung fällt deshalb auf.</li>
+<li><strong>Im ESP32 steckt der Controller (TWAI), aber nicht der Transceiver.</strong> Ohne einen Baustein wie SN65HVD230 gibt es keine Verbindung auf der Leitung. Im Skriptum bleibt CAN beim Überblick: die Schnittstellenkommunikation wird im 7. Semester an UART und 1-Wire geübt.</li>
+</ul>
+</section>
+<section id="sec-mc-aufbau-vergleich" class="level3" data-number="2.7.8">
+<h3 data-number="2.7.8" class="anchored" data-anchor-id="sec-mc-aufbau-vergleich"><span class="header-section-number">2.7.8</span> Die Schnittstellen im Vergleich</h3>
+<table class="table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Schnittstelle</th>
+<th>Leitungen</th>
+<th>Takt</th>
+<th>Auswahl des Teilnehmers</th>
+<th>Bitrate (typisch)</th>
+<th>Strecke</th>
+<th>Einsatz im Skriptum</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>UART</td>
+<td>2 + <code>GND</code></td>
+<td>asynchron, Baudrate</td>
+<td>keine, Punkt zu Punkt</td>
+<td>9,6 bis 115,2 kbit/s</td>
+<td>wenige Meter</td>
+<td>Serial Monitor, Board zu Board (7. Sem)</td>
+</tr>
+<tr class="even">
+<td>I²C</td>
+<td>2 + Versorgung</td>
+<td>Master, 100 oder 400 kHz</td>
+<td>7-Bit-Adresse</td>
+<td>100 bis 400 kbit/s</td>
+<td>bis etwa 1 m</td>
+<td>Sensoren und Displays, Bus-Scan in der Übung</td>
+</tr>
+<tr class="odd">
+<td>SPI</td>
+<td>4, davon <code>CS</code> je Gerät</td>
+<td>Master, bis einige 10 MHz</td>
+<td>Auswahlleitung <code>CS</code></td>
+<td>1 bis 20 Mbit/s</td>
+<td>bis etwa 1 m</td>
+<td>Ausblick: SD-Karte, Display</td>
+</tr>
+<tr class="even">
+<td>1-Wire</td>
+<td>1 + <code>GND</code></td>
+<td>asynchron, Timing in Software</td>
+<td>64-Bit-ROM-Adresse</td>
+<td>15,4 kbit/s</td>
+<td>einige Meter</td>
+<td>DS18B20, W29</td>
+</tr>
+<tr class="odd">
+<td>CAN</td>
+<td>2, differentiell</td>
+<td>asynchron, feste Bitrate</td>
+<td>11- oder 29-Bit-Kennung</td>
+<td>bis 1 Mbit/s</td>
+<td>40 m bei 1 Mbit/s</td>
+<td>Überblick, ohne Übung</td>
+</tr>
+</tbody>
+</table>
+<p>Fünf Merksätze, an denen sich die Tabelle aufhängen lässt:</p>
+<ul>
+<li><strong>UART: zwei Drähte, ein Partner.</strong> Die Baudrate muss auf beiden Seiten gleich sein.</li>
+<li><strong>I²C: zwei Drähte, viele Adressen.</strong> Pull-ups gehören dazu, sonst bleibt der Bus stumm.</li>
+<li><strong>SPI: vier Drähte, schnell, Auswahlleitung.</strong> Kein Adressieren, aber eine Leitung je Gerät.</li>
+<li><strong>1-Wire: ein Draht, Sensor mit eigener Adresse.</strong> Timing macht die Software.</li>
+<li><strong>CAN: zwei Drähte, Botschaft mit Kennung.</strong> Robust gegen Störungen, braucht einen Transceiver.</li>
+</ul>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warnung</span>Fünf Fehler, die jeden Bus stilllegen
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<table class="table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Fehler</th>
+<th>Symptom</th>
+<th>Abhilfe</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>SDA</code> und <code>SCL</code> vertauscht</td>
+<td><code>endTransmission()</code> liefert 2, kein Teilnehmer gefunden</td>
+<td>Leitungen tauschen</td>
+</tr>
+<tr class="even">
+<td>Pull-up fehlt</td>
+<td>Leitung bleibt auf LOW, Bus findet nichts</td>
+<td>4,7 kΩ gegen 3,3 V</td>
+</tr>
+<tr class="odd">
+<td>Baudrate im Monitor passt nicht zu <code>Serial.begin()</code></td>
+<td>Zeichensalat statt Text</td>
+<td><code>monitor_speed</code> prüfen</td>
+</tr>
+<tr class="even">
+<td>5-V-Gerät direkt am Pin</td>
+<td>Pin oder Board defekt</td>
+<td>Pegelwandler dazwischen</td>
+</tr>
+<tr class="odd">
+<td>ADC2-Pin bei verbundenem WLAN</td>
+<td>Wert konstant 4095</td>
+<td>ADC1, also GPIO 32 bis 39, verwenden</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="sec-mc-aufbau-einsatz" class="level3" data-number="2.7.9">
+<h3 data-number="2.7.9" class="anchored" data-anchor-id="sec-mc-aufbau-einsatz"><span class="header-section-number">2.7.9</span> Wo die Schnittstellen im Semester gebraucht werden</h3>
+<table class="table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Woche</th>
+<th>Lehrplan-Stichwort</th>
+<th>Block aus dem Bild</th>
+<th>Schnittstelle</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>W24</td>
+<td>Peripherie: erste Ausgabe</td>
+<td>CPU, Speicher, I/O</td>
+<td>UART zum Serial Monitor</td>
+</tr>
+<tr class="even">
+<td>W25</td>
+<td>Peripherie: digitale Eingabe</td>
+<td>I/O-Ports</td>
+<td>GPIO mit Pull-up</td>
+</tr>
+<tr class="odd">
+<td>W26</td>
+<td>Peripherie: Analogwert erfassen</td>
+<td>Analog-Digital-Wandler</td>
+<td>GPIO 32 bis 39</td>
+</tr>
+<tr class="even">
+<td>W27</td>
+<td>Peripherie: Ausgang modulieren</td>
+<td>Timer, LEDC</td>
+<td>GPIO</td>
+</tr>
+<tr class="odd">
+<td>W29</td>
+<td>Peripherie: Sensor am Bus</td>
+<td>serielle Schnittstellen</td>
+<td>1-Wire, DS18B20</td>
+</tr>
+<tr class="even">
+<td>W38–W41</td>
+<td>Peripherie und Server zusammen</td>
+<td>alle Blöcke</td>
+<td>WLAN, HTTP</td>
+</tr>
+<tr class="odd">
+<td>7. Sem, W6</td>
+<td>Schnittstellenkommunikation</td>
+<td>serielle Schnittstellen</td>
+<td>UART zwischen zwei Systemen</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="sec-mc-aufbau-zusammenwirken" class="level2" data-number="2.8">
+<h2 data-number="2.8" class="anchored" data-anchor-id="sec-mc-aufbau-zusammenwirken"><span class="header-section-number">2.8</span> Wie die Blöcke zusammenarbeiten</h2>
+<p>Ein Messwert vom DS18B20 bis zur Anzeige im Browser (W38) durchläuft fast jeden Block:</p>
+<pre class="text"><code>DS18B20 --1-Wire (GPIO 4)--&gt; Treiber im Sketch --&gt; Variable im SRAM
+                                                        |
+                                        loop(): lesen, rechnen, formatieren
+                                                        |
+                              WLAN-Stack auf Kern 0 --&gt; HTTP-Antwort
+                                                        |
+                                    Client im Browser zeigt den Wert</code></pre>
+<ul>
+<li>Der <strong>Sensor</strong> liefert Bits über die 1-Wire-Leitung, die Bibliothek wartet auf das Timing.</li>
+<li>Der Wert landet in einer <strong>Variablen im SRAM</strong>; das Programm im Flash kommt nur über den Bus an diese Variable.</li>
+<li>Der <strong>Webserver</strong> baut aus dem Wert eine Antwort und schickt sie über das Funkmodul.</li>
+<li>Jeder Schritt gehört zu einem Block aus dem Bild. Bei einer Fehlersuche lässt sich deshalb eingrenzen, wo es hakt: Sensor, Leitung, Sketch oder Funkverbindung.</li>
+</ul>
+</section>
+<section id="sec-mc-aufbau-fragen" class="level2" data-number="2.9">
+<h2 data-number="2.9" class="anchored" data-anchor-id="sec-mc-aufbau-fragen"><span class="header-section-number">2.9</span> Verständnisfragen</h2>
+<ol type="1">
+<li>Nenne die Blöcke aus <a href="#fig-mc-aufbau" class="quarto-xref">Abbildung&nbsp;<span>2.1</span></a>, die bei <code>digitalWrite(2, HIGH)</code> beteiligt sind, in der Reihenfolge ihres Arbeitens.</li>
+<li>Warum braucht I²C Pull-up-Widerstände, SPI aber nicht?</li>
+<li>Zwei Boards sollen über UART Daten tauschen. Welche zwei Einstellungen müssen auf beiden Seiten gleich sein, obwohl es keine Taktleitung gibt?</li>
+<li>Der ESP32 hat keinen 1-Wire-Block. Wie liest der Sketch trotzdem einen DS18B20, und was übernimmt dabei die Bibliothek <code>OneWire</code>?</li>
+<li>Ein Sketch liefert bei <code>analogRead(27)</code> dauerhaft 4095, während das WLAN verbunden ist. Welcher Umstand steckt dahinter, und welche Pins sind die Abhilfe?</li>
+<li>Warum genügt für CAN der Controller im ESP32 nicht, und wozu dient der Transceiver?</li>
+</ol>
+</section>
+<section id="sec-mc-aufbau-lab" class="level2" data-number="2.10">
+<h2 data-number="2.10" class="anchored" data-anchor-id="sec-mc-aufbau-lab"><span class="header-section-number">2.10</span> Übung: Board-Steckbrief</h2>
+<p>Ziel: das eigene Board auslesen, einen Pin schalten und einen Bus absuchen — für jeden Block aus dem Bild ein Nachweis, dass er vorhanden ist und arbeitet.</p>
+<p><strong>Voraussetzungen:</strong> PlatformIO in VS Code, ESP32-DevKit per USB, eine LED mit 220 Ω Vorwiderstand. Bedienung wie im Abschnitt <a href="06.02_Speicher_des_ESP32.html#sec-mc-lab-werkzeug">Werkzeug: PlatformIO in VS Code</a>: <code>Build</code>, <code>Upload</code>, <code>Serial Monitor</code>.</p>
+<section id="sec-mc-aufbau-lab-1" class="level3" data-number="2.10.1">
+<h3 data-number="2.10.1" class="anchored" data-anchor-id="sec-mc-aufbau-lab-1"><span class="header-section-number">2.10.1</span> Schritt 1 — Projekt anlegen und melden</h3>
+<p>Neues PlatformIO-Projekt, Board <code>Espressif ESP32 Dev Module</code>, Framework Arduino. In <code>platformio.ini</code> die Zeilen für Monitor und Fehlerdecoder ergänzen:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode ini code-with-copy"><code class="sourceCode ini"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">; platformio.ini</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">[env:esp32dev]</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="dt">platform </span><span class="ot">=</span><span class="st"> espressif32</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="dt">board </span><span class="ot">=</span><span class="st"> esp32dev</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="dt">framework </span><span class="ot">=</span><span class="st"> arduino</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="dt">monitor_speed </span><span class="ot">=</span><span class="st"> </span><span class="dv">115200</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="dt">monitor_filters </span><span class="ot">=</span><span class="st"> esp32_exception_decoder   ; loest Backtraces in Datei und Zeile auf</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode cpp code-with-copy"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;Arduino.h&gt;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> setup<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  Serial<span class="op">.</span>begin<span class="op">(</span><span class="dv">115200</span><span class="op">);</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  delay<span class="op">(</span><span class="dv">300</span><span class="op">);</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  Serial<span class="op">.</span>println<span class="op">(</span><span class="st">"Board laeuft"</span><span class="op">);</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> loop<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  delay<span class="op">(</span><span class="dv">1000</span><span class="op">);</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Aufgabe:</strong> <code>Build</code>, dann <code>Upload</code>, dann <code>Serial Monitor</code>. Die Zeile <code>Board laeuft</code> muss erscheinen. Bleibt der Monitor leer, zuerst die Baudrate im Monitor prüfen und den Monitor vor dem nächsten Upload schließen.</p>
+</section>
+<section id="sec-mc-aufbau-lab-2" class="level3" data-number="2.10.2">
+<h3 data-number="2.10.2" class="anchored" data-anchor-id="sec-mc-aufbau-lab-2"><span class="header-section-number">2.10.2</span> Schritt 2 — Board auslesen</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode cpp code-with-copy"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;Arduino.h&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> setup<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  Serial<span class="op">.</span>begin<span class="op">(</span><span class="dv">115200</span><span class="op">);</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  delay<span class="op">(</span><span class="dv">300</span><span class="op">);</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  Serial<span class="op">.</span>printf<span class="op">(</span><span class="st">"Chip         : </span><span class="sc">%s\n</span><span class="st">"</span><span class="op">,</span> ESP<span class="op">.</span>getChipModel<span class="op">());</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  Serial<span class="op">.</span>printf<span class="op">(</span><span class="st">"Revision     : </span><span class="sc">%u\n</span><span class="st">"</span><span class="op">,</span> ESP<span class="op">.</span>getChipRevision<span class="op">());</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  Serial<span class="op">.</span>printf<span class="op">(</span><span class="st">"Kerne        : </span><span class="sc">%u\n</span><span class="st">"</span><span class="op">,</span> ESP<span class="op">.</span>getChipCores<span class="op">());</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  Serial<span class="op">.</span>printf<span class="op">(</span><span class="st">"Takt         : </span><span class="sc">%u</span><span class="st"> MHz</span><span class="sc">\n</span><span class="st">"</span><span class="op">,</span> ESP<span class="op">.</span>getCpuFreqMHz<span class="op">());</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  Serial<span class="op">.</span>printf<span class="op">(</span><span class="st">"Flash gesamt : </span><span class="sc">%u</span><span class="st"> B</span><span class="sc">\n</span><span class="st">"</span><span class="op">,</span> ESP<span class="op">.</span>getFlashChipSize<span class="op">());</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  Serial<span class="op">.</span>printf<span class="op">(</span><span class="st">"Heap frei    : </span><span class="sc">%u</span><span class="st"> B</span><span class="sc">\n</span><span class="st">"</span><span class="op">,</span> ESP<span class="op">.</span>getFreeHeap<span class="op">());</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> loop<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  delay<span class="op">(</span><span class="dv">1000</span><span class="op">);</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Aufgabe:</strong> die sechs Werte in die Tabelle eintragen. Ordne jeden Wert einem Block aus <a href="#fig-mc-aufbau" class="quarto-xref">Abbildung&nbsp;<span>2.1</span></a> zu. Frage: Warum meldet <code>Chip</code> einen anderen Namen als der Aufdruck auf dem Modul?</p>
+</section>
+<section id="sec-mc-aufbau-lab-3" class="level3" data-number="2.10.3">
+<h3 data-number="2.10.3" class="anchored" data-anchor-id="sec-mc-aufbau-lab-3"><span class="header-section-number">2.10.3</span> Schritt 3 — Pin schalten</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode cpp code-with-copy"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;Arduino.h&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="dt">uint8_t</span> LED_BOARD <span class="op">=</span> <span class="dv">2</span><span class="op">;</span>    <span class="co">// LED auf dem DevKit</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="dt">uint8_t</span> LED_PIN   <span class="op">=</span> <span class="dv">4</span><span class="op">;</span>    <span class="co">// eigene LED, 220 Ohm gegen GND</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> setup<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  pinMode<span class="op">(</span>LED_BOARD<span class="op">,</span> OUTPUT<span class="op">);</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  pinMode<span class="op">(</span>LED_PIN<span class="op">,</span> OUTPUT<span class="op">);</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> loop<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  digitalWrite<span class="op">(</span>LED_BOARD<span class="op">,</span> HIGH<span class="op">);</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  digitalWrite<span class="op">(</span>LED_PIN<span class="op">,</span> HIGH<span class="op">);</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  delay<span class="op">(</span><span class="dv">250</span><span class="op">);</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  digitalWrite<span class="op">(</span>LED_BOARD<span class="op">,</span> LOW<span class="op">);</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  digitalWrite<span class="op">(</span>LED_PIN<span class="op">,</span> LOW<span class="op">);</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  delay<span class="op">(</span><span class="dv">750</span><span class="op">);</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Aufgabe:</strong> beide LEDs müssen im Takt 250 ms an und 750 ms aus leuchten. Vergleiche die Helligkeit der beiden: die Board-LED hat ihren Widerstand schon eingebaut, die eigene nicht. Welcher Block schaltet, und warum braucht die eigene LED einen Vorwiderstand (Rechnung wie in W25)?</p>
+</section>
+<section id="sec-mc-aufbau-lab-4" class="level3" data-number="2.10.4">
+<h3 data-number="2.10.4" class="anchored" data-anchor-id="sec-mc-aufbau-lab-4"><span class="header-section-number">2.10.4</span> Schritt 4 — Bus absuchen</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode cpp code-with-copy"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;Arduino.h&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;Wire.h&gt;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> setup<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  Serial<span class="op">.</span>begin<span class="op">(</span><span class="dv">115200</span><span class="op">);</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  delay<span class="op">(</span><span class="dv">300</span><span class="op">);</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  Wire<span class="op">.</span>begin<span class="op">(</span><span class="dv">21</span><span class="op">,</span> <span class="dv">22</span><span class="op">);</span>                        <span class="co">// SDA, SCL — Standard beim ESP32</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  Serial<span class="op">.</span>println<span class="op">(</span><span class="st">"I2C-Scan 0x01 bis 0x7F"</span><span class="op">);</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">uint8_t</span> gefunden <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> <span class="op">(</span><span class="dt">uint8_t</span> adresse <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> adresse <span class="op">&lt;</span> <span class="dv">127</span><span class="op">;</span> adresse<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    Wire<span class="op">.</span>beginTransmission<span class="op">(</span>adresse<span class="op">);</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>Wire<span class="op">.</span>endTransmission<span class="op">()</span> <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span>       <span class="co">// 0 = Teilnehmer hat geantwortet</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>      Serial<span class="op">.</span>printf<span class="op">(</span><span class="st">"  Teilnehmer bei 0x</span><span class="sc">%02X\n</span><span class="st">"</span><span class="op">,</span> adresse<span class="op">);</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>      gefunden<span class="op">++;</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>  Serial<span class="op">.</span>printf<span class="op">(</span><span class="st">"gefunden: </span><span class="sc">%u\n</span><span class="st">"</span><span class="op">,</span> gefunden<span class="op">);</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> loop<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>  delay<span class="op">(</span><span class="dv">1000</span><span class="op">);</span></span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Erwartung:</strong> In der Klasse hängt kein I²C-Gerät am Bus, der Scan endet mit <code>gefunden: 0</code>. Das ist ein gültiges Messergebnis und kein Fehler.</p>
+<p><strong>Aufgabe:</strong> das Ergebnis notieren. Dann ohne Gerät prüfen, was ein vertauschtes Leitungenpaar macht: <code>Wire.begin(22, 21)</code> eintragen, <code>Upload</code>, Ausgabe vergleichen. Erkläre den Unterschied zwischen „kein Teilnehmer” und „Bus antwortet nicht”.</p>
+</section>
+<section id="sec-mc-aufbau-lab-abgabe" class="level3" data-number="2.10.5">
+<h3 data-number="2.10.5" class="anchored" data-anchor-id="sec-mc-aufbau-lab-abgabe"><span class="header-section-number">2.10.5</span> Messwerttabelle und Abgabe</h3>
+<table class="table">
+<thead>
+<tr class="header">
+<th>Größe</th>
+<th>Schritt</th>
+<th>Wert</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Chip-Modell</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Revision</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Kerne</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Takt in MHz</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Flash gesamt in Byte</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Heap frei in Byte</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>eigener LED-Pin am Board</td>
+<td>3</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Teilnehmer am I²C-Bus</td>
+<td>4</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Nachweis in <code>03 ESP Aufbau/</code>:</strong></p>
+<ul>
+<li><code>platformio.ini</code> und <code>src/main.cpp</code> des Steckbriefs, lauffähig</li>
+<li>Screenshot des Serial Monitors mit der Board-Info und dem Ergebnis des Bus-Scans</li>
+<li>die ausgefüllte Tabelle, je Zeile ein Satz: welcher Block aus <a href="#fig-mc-aufbau" class="quarto-xref">Abbildung&nbsp;<span>2.1</span></a> dahintersteckt</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tipp</span>Vertiefung (Zeitreserve, nicht Pflichtstoff)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Zweiter Teilnehmer am I²C-Bus:</strong> ein Modul mit eigener Adresse anschließen (Uhr, Display), Scan wiederholen und die gefundene Adresse im Sketch verwenden. Erst damit zeigt sich, wozu die Adresse gut ist.</li>
+<li><strong>SPI mit SD-Karte:</strong> <code>SD.begin(cs)</code> und eine Datei schreiben; die vier Leitungen mit den zwei Leitungen von I²C vergleichen.</li>
+<li><strong>CAN einordnen:</strong> Transceiver SN65HVD230, Anschluss <code>CAN_H</code> und <code>CAN_L</code>; ohne Aufbau, nur als Ausblick auf das 7. Semester.</li>
+<li><strong>PWM am Oszilloskop</strong>, wenn eines vorhanden ist: Tastverhältnis bei 25 %, 50 % und 75 % sichtbar machen.</li>
+</ul>
+</div>
+</div>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kopiert");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kopiert");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../Betriebssysteme/05.01_Betriebssysteme.html" class="pagination-link" aria-label="Betriebssysteme">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Betriebssysteme</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../Mikrocontroller/06.02_Speicher_des_ESP32.html" class="pagination-link" aria-label="Speicher des ESP32">
+        <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Speicher des ESP32</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Dieses Skriptum wurde mit KI-Unterstützung erstellt. Angaben und Beispiele vor der Verwendung fachlich prüfen.</p>
+<div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/lg-eng/COIT-Skript/issues/new" target="_blank" class="toc-action"><i class="bi bi-github"></i>Problem melden</a></li></ul></div><div class="cookie-consent-footer"><a href="#" id="open_preferences_center">Cookie Preferences</a></div></div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

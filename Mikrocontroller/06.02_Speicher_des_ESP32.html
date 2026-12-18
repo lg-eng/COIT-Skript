@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>2&nbsp; Speicher des ESP32 – COIT-Skript</title>
+<title>3&nbsp; Speicher des ESP32 – COIT-Skript</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -72,7 +72,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
 <link href="../Anhang/xx_Appendix.html" rel="next">
-<link href="../Betriebssysteme/05.01_Betriebssysteme.html" rel="prev">
+<link href="../Mikrocontroller/06.01_Aufbau_des_Mikrocontrollers.html" rel="prev">
 <script src="../site_libs/cookie-consent/cookie-consent.js"></script>
 <link href="../site_libs/cookie-consent/cookie-consent.css" rel="stylesheet">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-631496449bf32ff9b0bb69a6bfd9195d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-45e894de60f2bf004f7a3ee64c65d5ac.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -143,7 +143,7 @@ cookieconsent.run({
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Seitenleiste umschalten" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../Mikrocontroller/06.01_Speicher_des_ESP32.html">6. Semester — Peripherie am Mikrocontroller</a></li><li class="breadcrumb-item"><a href="../Mikrocontroller/06.01_Speicher_des_ESP32.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Speicher des ESP32</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../Mikrocontroller/06.01_Aufbau_des_Mikrocontrollers.html">6. Semester — Peripherie am Mikrocontroller</a></li><li class="breadcrumb-item"><a href="../Mikrocontroller/06.02_Speicher_des_ESP32.html"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Speicher des ESP32</span></a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Seitenleiste umschalten" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Suchen" onclick="window.quartoOpenSearch();">
@@ -222,8 +222,14 @@ cookieconsent.run({
       <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../Mikrocontroller/06.01_Speicher_des_ESP32.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Speicher des ESP32</span></span></a>
+  <a href="../Mikrocontroller/06.01_Aufbau_des_Mikrocontrollers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Aufbau des Mikrocontrollers</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Mikrocontroller/06.02_Speicher_des_ESP32.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Speicher des ESP32</span></span></a>
   </div>
 </li>
       </ul>
@@ -267,33 +273,33 @@ cookieconsent.run({
     <h2 id="toc-title">Inhaltsverzeichnis</h2>
    
   <ul>
-  <li><a href="#sec-mc-arten" id="toc-sec-mc-arten" class="nav-link active" data-scroll-target="#sec-mc-arten"><span class="header-section-number">2.1</span> Welche Speicherarten gibt es</a></li>
-  <li><a href="#sec-mc-bereiche" id="toc-sec-mc-bereiche" class="nav-link" data-scroll-target="#sec-mc-bereiche"><span class="header-section-number">2.2</span> Welche Speicher der ESP32 hat</a>
+  <li><a href="#sec-mc-arten" id="toc-sec-mc-arten" class="nav-link active" data-scroll-target="#sec-mc-arten"><span class="header-section-number">3.1</span> Welche Speicherarten gibt es</a></li>
+  <li><a href="#sec-mc-bereiche" id="toc-sec-mc-bereiche" class="nav-link" data-scroll-target="#sec-mc-bereiche"><span class="header-section-number">3.2</span> Welche Speicher der ESP32 hat</a>
   <ul>
-  <li><a href="#sec-mc-stack-heap" id="toc-sec-mc-stack-heap" class="nav-link" data-scroll-target="#sec-mc-stack-heap"><span class="header-section-number">2.2.1</span> Wie sich das RAM aufteilt: globale Variablen, Stack, Heap</a></li>
-  <li><a href="#sec-mc-flash" id="toc-sec-mc-flash" class="nav-link" data-scroll-target="#sec-mc-flash"><span class="header-section-number">2.2.2</span> Wie der Flash aufgeteilt ist</a></li>
-  <li><a href="#sec-mc-nvs" id="toc-sec-mc-nvs" class="nav-link" data-scroll-target="#sec-mc-nvs"><span class="header-section-number">2.2.3</span> Zwei Arten, im Flash zu speichern</a></li>
+  <li><a href="#sec-mc-stack-heap" id="toc-sec-mc-stack-heap" class="nav-link" data-scroll-target="#sec-mc-stack-heap"><span class="header-section-number">3.2.1</span> Wie sich das RAM aufteilt: globale Variablen, Stack, Heap</a></li>
+  <li><a href="#sec-mc-flash" id="toc-sec-mc-flash" class="nav-link" data-scroll-target="#sec-mc-flash"><span class="header-section-number">3.2.2</span> Wie der Flash aufgeteilt ist</a></li>
+  <li><a href="#sec-mc-nvs" id="toc-sec-mc-nvs" class="nav-link" data-scroll-target="#sec-mc-nvs"><span class="header-section-number">3.2.3</span> Zwei Arten, im Flash zu speichern</a></li>
   </ul></li>
-  <li><a href="#sec-mc-falsch" id="toc-sec-mc-falsch" class="nav-link" data-scroll-target="#sec-mc-falsch"><span class="header-section-number">2.3</span> Was passiert, wenn der falsche Speicher verwendet wird</a></li>
-  <li><a href="#sec-mc-ueberlauf" id="toc-sec-mc-ueberlauf" class="nav-link" data-scroll-target="#sec-mc-ueberlauf"><span class="header-section-number">2.4</span> Was passiert, wenn Speicher überläuft</a>
+  <li><a href="#sec-mc-falsch" id="toc-sec-mc-falsch" class="nav-link" data-scroll-target="#sec-mc-falsch"><span class="header-section-number">3.3</span> Was passiert, wenn der falsche Speicher verwendet wird</a></li>
+  <li><a href="#sec-mc-ueberlauf" id="toc-sec-mc-ueberlauf" class="nav-link" data-scroll-target="#sec-mc-ueberlauf"><span class="header-section-number">3.4</span> Was passiert, wenn Speicher überläuft</a>
   <ul>
-  <li><a href="#wenn-der-stack-überläuft" id="toc-wenn-der-stack-überläuft" class="nav-link" data-scroll-target="#wenn-der-stack-überläuft"><span class="header-section-number">2.4.1</span> Wenn der Stack überläuft</a></li>
-  <li><a href="#wenn-der-heap-volläuft" id="toc-wenn-der-heap-volläuft" class="nav-link" data-scroll-target="#wenn-der-heap-volläuft"><span class="header-section-number">2.4.2</span> Wenn der Heap volläuft</a></li>
-  <li><a href="#wenn-flash-oder-dateisystem-voll-sind" id="toc-wenn-flash-oder-dateisystem-voll-sind" class="nav-link" data-scroll-target="#wenn-flash-oder-dateisystem-voll-sind"><span class="header-section-number">2.4.3</span> Wenn Flash oder Dateisystem voll sind</a></li>
-  <li><a href="#sec-mc-fehler" id="toc-sec-mc-fehler" class="nav-link" data-scroll-target="#sec-mc-fehler"><span class="header-section-number">2.4.4</span> Woran man es erkennt</a></li>
+  <li><a href="#wenn-der-stack-überläuft" id="toc-wenn-der-stack-überläuft" class="nav-link" data-scroll-target="#wenn-der-stack-überläuft"><span class="header-section-number">3.4.1</span> Wenn der Stack überläuft</a></li>
+  <li><a href="#wenn-der-heap-volläuft" id="toc-wenn-der-heap-volläuft" class="nav-link" data-scroll-target="#wenn-der-heap-volläuft"><span class="header-section-number">3.4.2</span> Wenn der Heap volläuft</a></li>
+  <li><a href="#wenn-flash-oder-dateisystem-voll-sind" id="toc-wenn-flash-oder-dateisystem-voll-sind" class="nav-link" data-scroll-target="#wenn-flash-oder-dateisystem-voll-sind"><span class="header-section-number">3.4.3</span> Wenn Flash oder Dateisystem voll sind</a></li>
+  <li><a href="#sec-mc-fehler" id="toc-sec-mc-fehler" class="nav-link" data-scroll-target="#sec-mc-fehler"><span class="header-section-number">3.4.4</span> Woran man es erkennt</a></li>
   </ul></li>
-  <li><a href="#sec-mc-regeln" id="toc-sec-mc-regeln" class="nav-link" data-scroll-target="#sec-mc-regeln"><span class="header-section-number">2.5</span> Regeln für knappen Speicher</a></li>
-  <li><a href="#sec-mc-fragen" id="toc-sec-mc-fragen" class="nav-link" data-scroll-target="#sec-mc-fragen"><span class="header-section-number">2.6</span> Verständnisfragen</a></li>
-  <li><a href="#sec-mc-lab" id="toc-sec-mc-lab" class="nav-link" data-scroll-target="#sec-mc-lab"><span class="header-section-number">2.7</span> Übung: Speicher-Labor</a>
+  <li><a href="#sec-mc-regeln" id="toc-sec-mc-regeln" class="nav-link" data-scroll-target="#sec-mc-regeln"><span class="header-section-number">3.5</span> Regeln für knappen Speicher</a></li>
+  <li><a href="#sec-mc-fragen" id="toc-sec-mc-fragen" class="nav-link" data-scroll-target="#sec-mc-fragen"><span class="header-section-number">3.6</span> Verständnisfragen</a></li>
+  <li><a href="#sec-mc-lab" id="toc-sec-mc-lab" class="nav-link" data-scroll-target="#sec-mc-lab"><span class="header-section-number">3.7</span> Übung: Speicher-Labor</a>
   <ul>
-  <li><a href="#sec-mc-lab-vorbereitung" id="toc-sec-mc-lab-vorbereitung" class="nav-link" data-scroll-target="#sec-mc-lab-vorbereitung"><span class="header-section-number">2.7.1</span> Was du aus der Theorie brauchst</a></li>
-  <li><a href="#sec-mc-lab-werkzeug" id="toc-sec-mc-lab-werkzeug" class="nav-link" data-scroll-target="#sec-mc-lab-werkzeug"><span class="header-section-number">2.7.2</span> Werkzeug: PlatformIO in VS Code</a></li>
-  <li><a href="#sec-mc-lab-1" id="toc-sec-mc-lab-1" class="nav-link" data-scroll-target="#sec-mc-lab-1"><span class="header-section-number">2.7.3</span> Schritt 1 — Speicher messen</a></li>
-  <li><a href="#sec-mc-lab-2" id="toc-sec-mc-lab-2" class="nav-link" data-scroll-target="#sec-mc-lab-2"><span class="header-section-number">2.7.4</span> Schritt 2 — Stack-Überlauf erzeugen</a></li>
-  <li><a href="#sec-mc-lab-3" id="toc-sec-mc-lab-3" class="nav-link" data-scroll-target="#sec-mc-lab-3"><span class="header-section-number">2.7.5</span> Schritt 3 — Heap-Leck erzeugen und beheben</a></li>
-  <li><a href="#sec-mc-lab-4" id="toc-sec-mc-lab-4" class="nav-link" data-scroll-target="#sec-mc-lab-4"><span class="header-section-number">2.7.6</span> Schritt 4 — Wert über den Reset merken</a></li>
-  <li><a href="#sec-mc-lab-5" id="toc-sec-mc-lab-5" class="nav-link" data-scroll-target="#sec-mc-lab-5"><span class="header-section-number">2.7.7</span> Schritt 5 — Messreihe in eine Datei schreiben</a></li>
-  <li><a href="#sec-mc-lab-abgabe" id="toc-sec-mc-lab-abgabe" class="nav-link" data-scroll-target="#sec-mc-lab-abgabe"><span class="header-section-number">2.7.8</span> Messwerttabelle und Abgabe</a></li>
+  <li><a href="#sec-mc-lab-vorbereitung" id="toc-sec-mc-lab-vorbereitung" class="nav-link" data-scroll-target="#sec-mc-lab-vorbereitung"><span class="header-section-number">3.7.1</span> Was du aus der Theorie brauchst</a></li>
+  <li><a href="#sec-mc-lab-werkzeug" id="toc-sec-mc-lab-werkzeug" class="nav-link" data-scroll-target="#sec-mc-lab-werkzeug"><span class="header-section-number">3.7.2</span> Werkzeug: PlatformIO in VS Code</a></li>
+  <li><a href="#sec-mc-lab-1" id="toc-sec-mc-lab-1" class="nav-link" data-scroll-target="#sec-mc-lab-1"><span class="header-section-number">3.7.3</span> Schritt 1 — Speicher messen</a></li>
+  <li><a href="#sec-mc-lab-2" id="toc-sec-mc-lab-2" class="nav-link" data-scroll-target="#sec-mc-lab-2"><span class="header-section-number">3.7.4</span> Schritt 2 — Stack-Überlauf erzeugen</a></li>
+  <li><a href="#sec-mc-lab-3" id="toc-sec-mc-lab-3" class="nav-link" data-scroll-target="#sec-mc-lab-3"><span class="header-section-number">3.7.5</span> Schritt 3 — Heap-Leck erzeugen und beheben</a></li>
+  <li><a href="#sec-mc-lab-4" id="toc-sec-mc-lab-4" class="nav-link" data-scroll-target="#sec-mc-lab-4"><span class="header-section-number">3.7.6</span> Schritt 4 — Wert über den Reset merken</a></li>
+  <li><a href="#sec-mc-lab-5" id="toc-sec-mc-lab-5" class="nav-link" data-scroll-target="#sec-mc-lab-5"><span class="header-section-number">3.7.7</span> Schritt 5 — Messreihe in eine Datei schreiben</a></li>
+  <li><a href="#sec-mc-lab-abgabe" id="toc-sec-mc-lab-abgabe" class="nav-link" data-scroll-target="#sec-mc-lab-abgabe"><span class="header-section-number">3.7.8</span> Messwerttabelle und Abgabe</a></li>
   </ul></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/lg-eng/COIT-Skript/issues/new" target="_blank" class="toc-action"><i class="bi bi-github"></i>Problem melden</a></li></ul></div></nav>
@@ -301,9 +307,9 @@ cookieconsent.run({
 <!-- main -->
 <main class="content" id="quarto-document-content">
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../Mikrocontroller/06.01_Speicher_des_ESP32.html">6. Semester — Peripherie am Mikrocontroller</a></li><li class="breadcrumb-item"><a href="../Mikrocontroller/06.01_Speicher_des_ESP32.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Speicher des ESP32</span></a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../Mikrocontroller/06.01_Aufbau_des_Mikrocontrollers.html">6. Semester — Peripherie am Mikrocontroller</a></li><li class="breadcrumb-item"><a href="../Mikrocontroller/06.02_Speicher_des_ESP32.html"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Speicher des ESP32</span></a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title"><span id="sec-mc-speicher" class="quarto-section-identifier"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Speicher des ESP32</span></span></h1>
+<h1 class="title"><span id="sec-mc-speicher" class="quarto-section-identifier"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Speicher des ESP32</span></span></h1>
 </div>
 
 
@@ -377,8 +383,8 @@ cookieconsent.run({
 </table>
 </div>
 </div>
-<section id="sec-mc-arten" class="level2" data-number="2.1">
-<h2 data-number="2.1" class="anchored" data-anchor-id="sec-mc-arten"><span class="header-section-number">2.1</span> Welche Speicherarten gibt es</h2>
+<section id="sec-mc-arten" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="sec-mc-arten"><span class="header-section-number">3.1</span> Welche Speicherarten gibt es</h2>
 <p>Zwei Eigenschaften unterscheiden die Speicher eines Rechners: ob der Inhalt einen Neustart überlebt, und wie aufwendig es ist, hineinzuschreiben.</p>
 <table class="table">
 <colgroup>
@@ -447,8 +453,8 @@ cookieconsent.run({
 <li><strong>Arbeitspuffer gehören ins RAM, alles Bleibende in Flash oder eFuse.</strong></li>
 </ul>
 </section>
-<section id="sec-mc-bereiche" class="level2" data-number="2.2">
-<h2 data-number="2.2" class="anchored" data-anchor-id="sec-mc-bereiche"><span class="header-section-number">2.2</span> Welche Speicher der ESP32 hat</h2>
+<section id="sec-mc-bereiche" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="sec-mc-bereiche"><span class="header-section-number">3.2</span> Welche Speicher der ESP32 hat</h2>
 <p>Der ESP32 trägt einen Teil davon im Gehäuse, der Flash ist ein eigener Chip auf dem Modul.</p>
 <table class="table">
 <colgroup>
@@ -547,8 +553,8 @@ cookieconsent.run({
 </tr>
 </tbody>
 </table>
-<section id="sec-mc-stack-heap" class="level3" data-number="2.2.1">
-<h3 data-number="2.2.1" class="anchored" data-anchor-id="sec-mc-stack-heap"><span class="header-section-number">2.2.1</span> Wie sich das RAM aufteilt: globale Variablen, Stack, Heap</h3>
+<section id="sec-mc-stack-heap" class="level3" data-number="3.2.1">
+<h3 data-number="3.2.1" class="anchored" data-anchor-id="sec-mc-stack-heap"><span class="header-section-number">3.2.1</span> Wie sich das RAM aufteilt: globale Variablen, Stack, Heap</h3>
 <pre class="text"><code>0x3FFE0000  +---------------------------+
             | Stack (waechst nach       |  lokale Variablen,
             |        unten)             |  Rücksprungadressen
@@ -628,8 +634,8 @@ cookieconsent.run({
 <li><strong><code>static</code></strong> verschiebt einen Puffer aus dem Stack in <code>.bss</code>. Er kostet dann dauerhaft RAM, ist aber vorhersehbar — für feste Puffer die richtige Wahl.</li>
 </ul>
 </section>
-<section id="sec-mc-flash" class="level3" data-number="2.2.2">
-<h3 data-number="2.2.2" class="anchored" data-anchor-id="sec-mc-flash"><span class="header-section-number">2.2.2</span> Wie der Flash aufgeteilt ist</h3>
+<section id="sec-mc-flash" class="level3" data-number="3.2.2">
+<h3 data-number="3.2.2" class="anchored" data-anchor-id="sec-mc-flash"><span class="header-section-number">3.2.2</span> Wie der Flash aufgeteilt ist</h3>
 <p>Der Flash ist kein flacher Speicher: der Bootloader liest bei <code>0x8000</code> eine Tabelle und erfährt daraus, wo Programm, Dateisystem und Einstellungen liegen.</p>
 <table class="table">
 <colgroup>
@@ -690,8 +696,8 @@ cookieconsent.run({
 <li><strong>Wear Levelling:</strong> Flash-Zellen halten typisch 10 000 bis 100 000 Schreibvorgänge aus. Nicht im <code>loop()</code> schreiben — Werte sammeln und blockweise ablegen.</li>
 </ul>
 </section>
-<section id="sec-mc-nvs" class="level3" data-number="2.2.3">
-<h3 data-number="2.2.3" class="anchored" data-anchor-id="sec-mc-nvs"><span class="header-section-number">2.2.3</span> Zwei Arten, im Flash zu speichern</h3>
+<section id="sec-mc-nvs" class="level3" data-number="3.2.3">
+<h3 data-number="3.2.3" class="anchored" data-anchor-id="sec-mc-nvs"><span class="header-section-number">3.2.3</span> Zwei Arten, im Flash zu speichern</h3>
 <table class="table">
 <colgroup>
 <col style="width: 33%">
@@ -741,8 +747,8 @@ cookieconsent.run({
 <p>Beide Bereiche überleben Reset und Stromausfall. Der flüchtige Rest — Variablen im RAM und alles auf Stack und Heap — ist nach dem Neustart weg. Ein Zähler, der weiterlaufen soll, gehört deshalb ins NVS und nicht in eine globale Variable.</p>
 </section>
 </section>
-<section id="sec-mc-falsch" class="level2" data-number="2.3">
-<h2 data-number="2.3" class="anchored" data-anchor-id="sec-mc-falsch"><span class="header-section-number">2.3</span> Was passiert, wenn der falsche Speicher verwendet wird</h2>
+<section id="sec-mc-falsch" class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="sec-mc-falsch"><span class="header-section-number">3.3</span> Was passiert, wenn der falsche Speicher verwendet wird</h2>
 <p>Jede Speicherart hat eine Aufgabe. Wer sie tauscht, bekommt keine Meldung mit Zeilenangabe, sondern ein Programm, das falsche Werte liefert, langsamer wird oder abstürzt.</p>
 <table class="table">
 <colgroup>
@@ -802,23 +808,23 @@ cookieconsent.run({
 </table>
 <p>Drei dieser Fälle kommen in der Übung vor: der lokale Puffer (Schritt 2), die Allokation im <code>loop()</code> (Schritt 3) und der Wert, der einen Reset überleben soll (Schritt 4).</p>
 </section>
-<section id="sec-mc-ueberlauf" class="level2" data-number="2.4">
-<h2 data-number="2.4" class="anchored" data-anchor-id="sec-mc-ueberlauf"><span class="header-section-number">2.4</span> Was passiert, wenn Speicher überläuft</h2>
+<section id="sec-mc-ueberlauf" class="level2" data-number="3.4">
+<h2 data-number="3.4" class="anchored" data-anchor-id="sec-mc-ueberlauf"><span class="header-section-number">3.4</span> Was passiert, wenn Speicher überläuft</h2>
 <p>Auf dem ESP32 gibt es keinen Aufpasser: keinen virtuellen Speicher, keine Auslagerung, keine Schutzgrenze zwischen zwei Variablen. Ein Überlauf bleibt deshalb nicht lokal, er trifft das ganze Programm.</p>
-<section id="wenn-der-stack-überläuft" class="level3" data-number="2.4.1">
-<h3 data-number="2.4.1" class="anchored" data-anchor-id="wenn-der-stack-überläuft"><span class="header-section-number">2.4.1</span> Wenn der Stack überläuft</h3>
+<section id="wenn-der-stack-überläuft" class="level3" data-number="3.4.1">
+<h3 data-number="3.4.1" class="anchored" data-anchor-id="wenn-der-stack-überläuft"><span class="header-section-number">3.4.1</span> Wenn der Stack überläuft</h3>
 <p>Der Stack des Loop-Tasks ist 8 kB groß und liegt fest. Ein lokales Array mit 40 kB überschreibt Rücksprungadressen und Nachbarvariablen. Die CPU merkt es am Stack-Schutz und meldet <em>Stack canary watchpoint triggered (loopTask)</em>; das Board startet neu und läuft in dieselbe Falle. Abhilfe: Puffer <code>static</code> oder global deklarieren, dann liegt er in <code>.bss</code>.</p>
 </section>
-<section id="wenn-der-heap-volläuft" class="level3" data-number="2.4.2">
-<h3 data-number="2.4.2" class="anchored" data-anchor-id="wenn-der-heap-volläuft"><span class="header-section-number">2.4.2</span> Wenn der Heap volläuft</h3>
+<section id="wenn-der-heap-volläuft" class="level3" data-number="3.4.2">
+<h3 data-number="3.4.2" class="anchored" data-anchor-id="wenn-der-heap-volläuft"><span class="header-section-number">3.4.2</span> Wenn der Heap volläuft</h3>
 <p><code>malloc</code> liefert <code>nullptr</code>, sobald kein Block mehr frei ist. Wer den Rückgabewert nicht prüft und in den Zeiger schreibt, landet bei Adresse 0: <em>LoadProhibited</em>. Vorher sinkt <code>Heap frei</code> bei jedem Durchlauf — das ist die einzige Warnung, die es gibt. Dazu kommt die Fragmentierung: viele kleine Lücken ergeben eine große Summe bei kleinem größtem Block. Abhilfe: Rückgabewert prüfen, Speicher freigeben, feste Puffer verwenden.</p>
 </section>
-<section id="wenn-flash-oder-dateisystem-voll-sind" class="level3" data-number="2.4.3">
-<h3 data-number="2.4.3" class="anchored" data-anchor-id="wenn-flash-oder-dateisystem-voll-sind"><span class="header-section-number">2.4.3</span> Wenn Flash oder Dateisystem voll sind</h3>
+<section id="wenn-flash-oder-dateisystem-voll-sind" class="level3" data-number="3.4.3">
+<h3 data-number="3.4.3" class="anchored" data-anchor-id="wenn-flash-oder-dateisystem-voll-sind"><span class="header-section-number">3.4.3</span> Wenn Flash oder Dateisystem voll sind</h3>
 <p>Die NVS-Partition hat 20 kB, die Dateisystem-Partition 1,41 MB, der App-Slot 1,25 MB. Ist einer davon voll, schlägt <code>putUInt</code> ohne Meldung fehl, die Datei bleibt leer oder der Upload bricht mit <em>text section exceeds available space in board</em> ab. Abhilfe: alte Dateien löschen (<code>LittleFS.remove</code>), blockweise statt pro Messwert schreiben, Partitionen anders aufteilen.</p>
 </section>
-<section id="sec-mc-fehler" class="level3" data-number="2.4.4">
-<h3 data-number="2.4.4" class="anchored" data-anchor-id="sec-mc-fehler"><span class="header-section-number">2.4.4</span> Woran man es erkennt</h3>
+<section id="sec-mc-fehler" class="level3" data-number="3.4.4">
+<h3 data-number="3.4.4" class="anchored" data-anchor-id="sec-mc-fehler"><span class="header-section-number">3.4.4</span> Woran man es erkennt</h3>
 <table class="table">
 <colgroup>
 <col style="width: 33%">
@@ -867,8 +873,8 @@ cookieconsent.run({
 </table>
 </section>
 </section>
-<section id="sec-mc-regeln" class="level2" data-number="2.5">
-<h2 data-number="2.5" class="anchored" data-anchor-id="sec-mc-regeln"><span class="header-section-number">2.5</span> Regeln für knappen Speicher</h2>
+<section id="sec-mc-regeln" class="level2" data-number="3.5">
+<h2 data-number="3.5" class="anchored" data-anchor-id="sec-mc-regeln"><span class="header-section-number">3.5</span> Regeln für knappen Speicher</h2>
 <ol type="1">
 <li><strong>Feste Puffer statt <code>String</code>.</strong> <code>char text[64]</code> mit <code>snprintf</code> kostet 64 Byte und keine Heap-Verwaltung; <code>String</code>-Verkettung im <code>loop()</code> erzeugt bei jedem Durchlauf neue Blöcke.</li>
 <li><strong>Allokation aus der Schleife heraushalten.</strong> Einmal beim Start reservieren oder im <code>loop()</code> sofort wieder freigeben.</li>
@@ -878,8 +884,8 @@ cookieconsent.run({
 <li><strong>Was bleiben soll, gehört ins NVS oder in eine Datei</strong>, nicht in eine Variable.</li>
 </ol>
 </section>
-<section id="sec-mc-fragen" class="level2" data-number="2.6">
-<h2 data-number="2.6" class="anchored" data-anchor-id="sec-mc-fragen"><span class="header-section-number">2.6</span> Verständnisfragen</h2>
+<section id="sec-mc-fragen" class="level2" data-number="3.6">
+<h2 data-number="3.6" class="anchored" data-anchor-id="sec-mc-fragen"><span class="header-section-number">3.6</span> Verständnisfragen</h2>
 <ol type="1">
 <li>Warum liegt das Programm im Flash und nicht im RAM — und was wäre der Nachteil, wenn es im RAM läge?</li>
 <li>Ein Wert soll einen Neustart überleben. Warum NVS und nicht eine globale Variable?</li>
@@ -888,8 +894,8 @@ cookieconsent.run({
 <li>Woran erkennst du im Serial Monitor, ob der Stack oder der Heap übergelaufen ist?</li>
 </ol>
 </section>
-<section id="sec-mc-lab" class="level2" data-number="2.7">
-<h2 data-number="2.7" class="anchored" data-anchor-id="sec-mc-lab"><span class="header-section-number">2.7</span> Übung: Speicher-Labor</h2>
+<section id="sec-mc-lab" class="level2" data-number="3.7">
+<h2 data-number="3.7" class="anchored" data-anchor-id="sec-mc-lab"><span class="header-section-number">3.7</span> Übung: Speicher-Labor</h2>
 <p>Ziel: die Speicherwerte des eigenen Boards messen, zwei Fehlerbilder selbst erzeugen und wieder beheben, einen Wert und eine Messreihe dauerhaft ablegen. Jeder Schritt ändert nur wenige Zeilen im gleichen Projekt.</p>
 <p><strong>Voraussetzungen:</strong> PlatformIO in VS Code, das Blink-Projekt aus W24, Board per USB verbunden. Es wird nur mit der PlatformIO-Erweiterung gearbeitet, keine Kommandozeile.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode ini code-with-copy"><code class="sourceCode ini"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">; platformio.ini</span></span>
@@ -900,8 +906,8 @@ cookieconsent.run({
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="dt">monitor_speed </span><span class="ot">=</span><span class="st"> </span><span class="dv">115200</span></span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="dt">monitor_filters </span><span class="ot">=</span><span class="st"> esp32_exception_decoder   ; loest Backtraces in Datei und Zeile auf</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Partitionstabelle und Dateisystem bleiben auf der Standardeinstellung von PlatformIO; eine eigene Partitionstabelle braucht erst die Vertiefung.</p>
-<section id="sec-mc-lab-vorbereitung" class="level3" data-number="2.7.1">
-<h3 data-number="2.7.1" class="anchored" data-anchor-id="sec-mc-lab-vorbereitung"><span class="header-section-number">2.7.1</span> Was du aus der Theorie brauchst</h3>
+<section id="sec-mc-lab-vorbereitung" class="level3" data-number="3.7.1">
+<h3 data-number="3.7.1" class="anchored" data-anchor-id="sec-mc-lab-vorbereitung"><span class="header-section-number">3.7.1</span> Was du aus der Theorie brauchst</h3>
 <table class="table">
 <thead>
 <tr class="header">
@@ -933,8 +939,8 @@ cookieconsent.run({
 </tbody>
 </table>
 </section>
-<section id="sec-mc-lab-werkzeug" class="level3" data-number="2.7.2">
-<h3 data-number="2.7.2" class="anchored" data-anchor-id="sec-mc-lab-werkzeug"><span class="header-section-number">2.7.2</span> Werkzeug: PlatformIO in VS Code</h3>
+<section id="sec-mc-lab-werkzeug" class="level3" data-number="3.7.2">
+<h3 data-number="3.7.2" class="anchored" data-anchor-id="sec-mc-lab-werkzeug"><span class="header-section-number">3.7.2</span> Werkzeug: PlatformIO in VS Code</h3>
 <p>Drei Schaltflächen in der Statusleiste und zwei Anzeigen genügen für das ganze Labor.</p>
 <table class="table">
 <colgroup>
@@ -979,8 +985,8 @@ cookieconsent.run({
 </table>
 <p>Der Serial Monitor gehört geschlossen, bevor neu übertragen wird, sonst blockiert er den COM-Port. Danach öffnet PlatformIO ihn wieder mit der Baudrate aus <code>monitor_speed</code>.</p>
 </section>
-<section id="sec-mc-lab-1" class="level3" data-number="2.7.3">
-<h3 data-number="2.7.3" class="anchored" data-anchor-id="sec-mc-lab-1"><span class="header-section-number">2.7.3</span> Schritt 1 — Speicher messen</h3>
+<section id="sec-mc-lab-1" class="level3" data-number="3.7.3">
+<h3 data-number="3.7.3" class="anchored" data-anchor-id="sec-mc-lab-1"><span class="header-section-number">3.7.3</span> Schritt 1 — Speicher messen</h3>
 <p>Die Werte kommen aus der Arduino-API, nicht aus dem Datenblatt. Damit ist die Tabelle eine Messung am eigenen Board.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode cpp code-with-copy"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;Arduino.h&gt;</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -999,8 +1005,8 @@ cookieconsent.run({
 <span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>Aufgabe:</strong> die fünf Werte in die Tabelle eintragen. Vergleiche <code>Sketch belegt</code> mit der Zeile <code>Flash:</code> im TERMINAL nach dem Build — dort steht <code>used … bytes from … bytes</code> — und <code>Heap gesamt</code> mit der Zeile <code>RAM:</code>. Frage: Warum ist <code>Heap frei</code> kleiner als <code>Heap gesamt</code>?</p>
 </section>
-<section id="sec-mc-lab-2" class="level3" data-number="2.7.4">
-<h3 data-number="2.7.4" class="anchored" data-anchor-id="sec-mc-lab-2"><span class="header-section-number">2.7.4</span> Schritt 2 — Stack-Überlauf erzeugen</h3>
+<section id="sec-mc-lab-2" class="level3" data-number="3.7.4">
+<h3 data-number="3.7.4" class="anchored" data-anchor-id="sec-mc-lab-2"><span class="header-section-number">3.7.4</span> Schritt 2 — Stack-Überlauf erzeugen</h3>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode cpp code-with-copy"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;Arduino.h&gt;</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> loop<span class="op">()</span> <span class="op">{</span></span>
@@ -1012,8 +1018,8 @@ cookieconsent.run({
 <p><strong>Erwartung:</strong> Der Serial Monitor zeigt <code>Guru Meditation Error</code> und darunter <em>Stack canary watchpoint triggered (loopTask)</em>. Der Exception Decoder löst die Adressen auf und nennt die Zeile in <code>src/main.cpp</code>. Das Board startet neu und wiederholt das.</p>
 <p><strong>Aufgabe:</strong> Meldung als Screenshot sichern. Dann eine Zeile ändern — <code>static char text[40000];</code> vor <code>setup()</code> — und mit <code>Upload</code> neu übertragen. Das Programm läuft, der Puffer liegt jetzt in <code>.bss</code>. Vergleiche <code>Heap frei</code> mit Schritt 1: der Puffer kostet keinen Heap, sondern dauerhaft RAM.</p>
 </section>
-<section id="sec-mc-lab-3" class="level3" data-number="2.7.5">
-<h3 data-number="2.7.5" class="anchored" data-anchor-id="sec-mc-lab-3"><span class="header-section-number">2.7.5</span> Schritt 3 — Heap-Leck erzeugen und beheben</h3>
+<section id="sec-mc-lab-3" class="level3" data-number="3.7.5">
+<h3 data-number="3.7.5" class="anchored" data-anchor-id="sec-mc-lab-3"><span class="header-section-number">3.7.5</span> Schritt 3 — Heap-Leck erzeugen und beheben</h3>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode cpp code-with-copy"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;Arduino.h&gt;</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> loop<span class="op">()</span> <span class="op">{</span></span>
@@ -1025,8 +1031,8 @@ cookieconsent.run({
 <p><strong>Erwartung:</strong> <code>Heap frei</code> sinkt um 8 kB je Durchlauf. Bei rund 300 kB sind das etwa 37 Blöcke, also nach ungefähr 18 Sekunden <code>nullptr</code> und ein <code>LoadProhibited</code> bei Adresse 0.</p>
 <p><strong>Aufgabe:</strong> die Werte bis zum Absturz mitnotieren, Meldung als Screenshot sichern. Dann <code>free(puffer);</code> vor das <code>delay</code> setzen und mit <code>Upload</code> neu übertragen: der Wert bleibt jetzt konstant.</p>
 </section>
-<section id="sec-mc-lab-4" class="level3" data-number="2.7.6">
-<h3 data-number="2.7.6" class="anchored" data-anchor-id="sec-mc-lab-4"><span class="header-section-number">2.7.6</span> Schritt 4 — Wert über den Reset merken</h3>
+<section id="sec-mc-lab-4" class="level3" data-number="3.7.6">
+<h3 data-number="3.7.6" class="anchored" data-anchor-id="sec-mc-lab-4"><span class="header-section-number">3.7.6</span> Schritt 4 — Wert über den Reset merken</h3>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode cpp code-with-copy"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;Arduino.h&gt;</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;Preferences.h&gt;</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1047,8 +1053,8 @@ cookieconsent.run({
 <span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>Aufgabe:</strong> das Board dreimal mit der Reset-Taste neu starten oder mit <code>Upload</code> neu übertragen; die Start-Nummer muss weiterlaufen. Danach zum Vergleich eine globale Variable <code>uint32_t start = 0;</code> verwenden — sie beginnt nach jedem Reset wieder bei 1. Warum?</p>
 </section>
-<section id="sec-mc-lab-5" class="level3" data-number="2.7.7">
-<h3 data-number="2.7.7" class="anchored" data-anchor-id="sec-mc-lab-5"><span class="header-section-number">2.7.7</span> Schritt 5 — Messreihe in eine Datei schreiben</h3>
+<section id="sec-mc-lab-5" class="level3" data-number="3.7.7">
+<h3 data-number="3.7.7" class="anchored" data-anchor-id="sec-mc-lab-5"><span class="header-section-number">3.7.7</span> Schritt 5 — Messreihe in eine Datei schreiben</h3>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode cpp code-with-copy"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;Arduino.h&gt;</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;LittleFS.h&gt;</span></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1076,8 +1082,8 @@ cookieconsent.run({
 <span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>Aufgabe:</strong> dreimal zurücksetzen und prüfen, ob die Datei drei Zeilen enthält; die belegte Größe mit <code>usedBytes()</code> verfolgen. Zum Schluss <code>LittleFS.remove("/log.csv")</code> einmal aufrufen und prüfen, ob die Datei weg ist.</p>
 </section>
-<section id="sec-mc-lab-abgabe" class="level3" data-number="2.7.8">
-<h3 data-number="2.7.8" class="anchored" data-anchor-id="sec-mc-lab-abgabe"><span class="header-section-number">2.7.8</span> Messwerttabelle und Abgabe</h3>
+<section id="sec-mc-lab-abgabe" class="level3" data-number="3.7.8">
+<h3 data-number="3.7.8" class="anchored" data-anchor-id="sec-mc-lab-abgabe"><span class="header-section-number">3.7.8</span> Messwerttabelle und Abgabe</h3>
 <table class="table">
 <thead>
 <tr class="header">
@@ -1562,8 +1568,8 @@ cookieconsent.run({
   </script>
 <nav class="page-navigation">
   <div class="nav-page nav-page-previous">
-      <a href="../Betriebssysteme/05.01_Betriebssysteme.html" class="pagination-link" aria-label="Betriebssysteme">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Betriebssysteme</span></span>
+      <a href="../Mikrocontroller/06.01_Aufbau_des_Mikrocontrollers.html" class="pagination-link" aria-label="Aufbau des Mikrocontrollers">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Aufbau des Mikrocontrollers</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
@@ -1579,7 +1585,7 @@ cookieconsent.run({
       &nbsp;
     </div>   
     <div class="nav-footer-center">
-
+<p>Dieses Skriptum wurde mit KI-Unterstützung erstellt. Angaben und Beispiele vor der Verwendung fachlich prüfen.</p>
 <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/lg-eng/COIT-Skript/issues/new" target="_blank" class="toc-action"><i class="bi bi-github"></i>Problem melden</a></li></ul></div><div class="cookie-consent-footer"><a href="#" id="open_preferences_center">Cookie Preferences</a></div></div>
     <div class="nav-footer-right">
       &nbsp;
