@@ -149,9 +149,10 @@ Vorbild sind `MTRS-Skript` und `HWE-Skript`: **Teile** für die Gliederung,
 
 ## Rendern und Prüfen
 
-- Im Repo-Root: `quarto render` (Quarto 1.10.x). Baut das ganze Buch nach `_book/`,
-  **das mitversioniert ist** — Rendern erzeugt also Änderungen an getrackten
-  Dateien. Vor dem Commit prüfen, ob das gewollt ist.
+- Im Repo-Root: `quarto render` (Quarto 1.10.x). Baut das ganze Buch nach `_book/`;
+  `_book/` ist **nicht** versioniert (`.gitignore`), rendern erzeugt also keine
+  getrackten Änderungen. Veröffentlicht wird der Branch `gh-pages`
+  (`quarto publish gh-pages`), dessen Wurzel den Inhalt von `_book/` enthält.
 - Einzelkapitel rendern (`quarto render Mikrocontroller/06.01_X.qmd`) erzeugt Streudateien neben
   den Quellen (`site_libs/`, `*.html`, `*_files/`). `--output-dir` verhindert das
   nicht zuverlässig. Nach dem Testen aufräumen.
@@ -167,9 +168,10 @@ Vorbild sind `MTRS-Skript` und `HWE-Skript`: **Teile** für die Gliederung,
   `index.lock exists` scheitern → Befehl einfach wiederholen.
 - OneDrive-Konfliktkopien beim Staging ausschließen:
   `git add -A -- . ':(exclude)*(1)*'`.
-- `.quarto/` steht in `.gitignore`, ist aber aus dem ersten Commit noch getrackt →
-  jeder Render erscheint als Modifikation. Aufräumen nur nach Freigabe:
-  `git rm -r --cached .quarto`.
+- `.quarto/` und `_book/` stehen in `.gitignore` und sind **nicht** getrackt →
+  ein Render erscheint nicht mehr als Modifikation. Beide wurden bewusst
+  enttrackt (`git rm -r --cached .quarto _book`, Commit nach `baea402`); nicht
+  versehentlich wieder stagen.
 - Zeilenenden sind gemischt (`Anhang/*.qmd` = LF; `index.qmd`,
   `Mikrocontroller/*.qmd`, `_quarto.yml` = CRLF). Beim Schreiben die Enden der
   jeweiligen Datei erhalten, nicht global normalisieren.
