@@ -1,0 +1,91 @@
+# Konzept und Arbeitsgrundlage {.unnumbered}
+
+> **Status dieses Kapitels:** Arbeitsgrundlage zur Konzeption des Skriptums. Dieses Kapitel wird gemeinsam im Unterrichtsteam besprochen und weiterentwickelt, bevor die einzelnen Kapitel mit Details gefüllt werden.
+
+## Zielsetzung
+
+Das Skriptum verbindet fünf Themenbereiche zu einem durchgehenden Praxistraining:
+
+1. **Betriebssysteme** (Windows 11, Linux/WSL2)
+2. **Hardwarenahe Programmierung** (ESP32 mit PlatformIO)
+3. **Web-Programmierung** (HTTP-Server, HTML, REST-API)
+4. **Client-Server-Technologie** (Architektur, Dienste, Peer-to-Peer)
+5. **Microcontroller-Hardware** (Aufbau, GPIO, UART, ADC, PWM)
+
+## Der rote Faden: Das Leitprojekt „Sensorstation"
+
+Alle Kapitel bauen auf einem gemeinsamen Projekt auf: eine **ESP32-Sensorstation**, die schrittweise ausgebaut wird. Jeder Themenbereich liefert ein Bauteil oder eine Fähigkeit dazu:
+
+| Bereich | Beitrag zum Leitprojekt | Werkzeug |
+|---|---|---|
+| Betriebssysteme | Entwicklungsumgebung: Windows 11 + WSL2-Ubuntu, Dateirechte, Gerätetreiber, Partitionierung | Windows 11, WSL2, VS Code |
+| Hardwarenahe Programmierung | Sensor und Aktor: GPIO (Taster/LED), ADC (Potentiometer/Sensor), PWM (LED dimmen), UART (ausgeben/loggen) | ESP32, PlatformIO |
+| Web-Programmierung | Bedienung per Browser: HTML-Dashboard, ESP32 als Webserver, REST-API für Sensorwerte | HTTP, HTML |
+| Client-Server-Technologie | Architektur verstehen: Serverdienst am ESP32, Client am PC, Peer-to-Peer über UART zwischen zwei ESP32 | Netzwerk, UART |
+| Microcontroller-Hardware | Innenansicht: Aufbau des ESP32, Pins, Peripherie — warum der Code das tut, was er tut | Datenblatt, Board |
+
+**Der rote Faden lautet damit:** *Von der Taste bis zum Browser* — jedes Kapitel baut dasselbe Gerät ein Stück weiter aus, bis am Ende ein vernetztes, per Browser bedienbares Mess- und Stellgerät steht.
+
+## Leitprojekt in Ausbaustufen
+
+1. **A1 — Erste Berührung:** Taster drücken → LED leuchtet (GPIO).
+2. **A2 — Messen:** Potentiometer auslesen, Wert im seriellen Monitor loggen (ADC + UART).
+3. **A3 — Dimmen:** LED per PWM stufenlos dimmen (PWM).
+4. **A4 — Vernetzen:** ESP32 als Webserver, Dashboard im Browser (Web-Server + HTML).
+5. **A5 — Steuern:** REST-API: Sensorwert per HTTP abrufen, Aktor per HTTP schalten (REST-API).
+6. **A6 — Zusammenwirken:** Zwei ESP32 tauschen Werte über UART aus: Peer-to-Peer (Client-Server vs. P2P).
+7. **A7 — Verstehen:** Aufbau, Pins und Peripherie des ESP32 im Datenblatt nachschlagen und erklären (Hardware).
+
+Jede Ausbaustufe entspricht einem Kapitelblock — so bleibt der rote Faden auch beim Erstellen der Details sichtbar.
+
+## Werkzeuge und Umgebung
+
+| Werkzeug | Verwendung |
+|---|---|
+| Windows 11 (Schüler-PCs) | Host-Betriebssystem,VS Code, Entwicklungsumgebung |
+| WSL2 Ubuntu | Linux-Umgebung für Dateirechte, Shell, Partitionierung, Betriebssystem-Vergleich |
+| Visual Studio Code | Editor für alle Bereiche (C/C++, HTML, Markdown) |
+| PlatformIO | Build- und Upload-Werkzeug für den ESP32 |
+| ESP32 (DevKit) | Microcontroller der Sensorstation |
+| DS18B20 (1-Wire) + 4,7 kΩ Pull-up | Temperatursensor der Sensorstation |
+| USB-Kabel, Potentiometer, LED, Taster | Hardware für die Ausbaustufen |
+| MS Teams | Abgabe, Unterlagen und Kommunikation — kein externes Git-Hosting |
+
+## Kapitelüberblick (aus der Themenliste)
+
+| Nr. | Bereich | Thema | Leitprojekt-Stufe |
+|---|---|---|---|
+| 1.1 | Betriebssysteme | Was ist das? | A1 |
+| 1.2 | | Dateirechte | A1 |
+| 1.3 | | Linux vs. Windows | A2 |
+| 1.4 | | Gerätetreiber | A2 |
+| 1.5 | | Partitionen | A3 |
+| 2.1 | Hardwarenahe Programmierung | Übersicht, Betriebssysteme und Programmiersprachen | A1 |
+| 2.2 | | UART, serielle Schnittstelle | A2 |
+| 2.3 | | GPIO Programmierung | A2 |
+| 2.4 | | ADC Programmierung | A3 |
+| 2.5 | | Puls Weiten Modulation - PWM | A3 |
+| 3.1 | Web Programmierung | Web Server | A4 |
+| 3.2 | | HTML | A4 |
+| 3.3 | | Rest-API | A5 |
+| 4.1 | Client-Server-Technologie | Server | A4 |
+| 4.2 | | Peer to Peer ; UART | A6 |
+| 4.3 | | Serverdienste, Domäne | A6 |
+| 4.4 | | Unterschied Client-Server | A6 |
+| 4.5 | | Betriebssysteme | A7 |
+| 5.1 | Microcontroller Hardware | Aufbau | A7 |
+| 5.2 | | GPIO | A1 |
+| 5.3 | | UART, serielle Schnittstelle | A2 |
+| 5.4 | | Analog Digital Wandler - ADC | A3 |
+| 5.5 | | Puls Weiten Modulation - PWM | A3 |
+
+## Arbeitsvereinbarung für dieses Kapitel
+
+- **Hands-on first:** Jedes Kapitel beginnt mit einer praktischen Aufgabe am Gerät, Theorie folgt aus dem Experiment.
+- **Ein Leitprojekt:** Alle Themen tragen zum selben Gerät bei. Kein Thema steht für sich allein.
+- **Besprechen, dann füllen:** Die Inhalte der einzelnen Kapitel werden erst nach Freigabe dieses Outline-Kapitels ausgearbeitet.
+
+## Weiterarbeit
+
+- [Lehrstoffverteilung](xx_Lehrstoffverteilung.qmd): Lehrplan-Abgleich (B.3 Computer- und
+  Informationstechnik), Wochenplan mit hands-on-Übung je Woche, Semestergliederung.

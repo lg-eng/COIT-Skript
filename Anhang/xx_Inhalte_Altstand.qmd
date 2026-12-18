@@ -1,4 +1,8 @@
-# Übersicht  
+# Themenübersicht (Altstand) {.unnumbered}
+
+> **Altstand.** Themenliste aus der früheren Planung, ersetzt durch die
+> [Lehrstoffverteilung](#sec-lehrstoffverteilung). Bleibt als Stichwortverzeichnis
+> stehen, ist aber nicht die Kapitelstruktur des Skriptums.
 
 ## **Betriebssysteme und Netzwerktechnologien**
 - **Installation und Konfiguration:**

@@ -1,0 +1,483 @@
+# Aufbau des Mikrocontrollers {#sec-mc-aufbau}
+
+**Lernziele**
+
+* das Blockbild eines Mikrocontrollers erklären
+* die Blöcke des ESP32 einer Aufgabe und einem Pin zuordnen
+* UART, I²C, SPI, 1-Wire und CAN nach Leitungen und Takt trennen
+* das eigene Board auslesen und dokumentieren
+
+Ein Mikrocontroller ist ein Rechner auf einem Chip: Rechenwerk, Speicher, Takt und die
+Anschlüsse. Das Kapitel baut das Blockbild Block für Block auf, vertieft die seriellen
+Schnittstellen und verweist für die Speicher auf das Kapitel
+[Speicher des ESP32](#sec-mc-speicher).
+
+:::{.callout-note}
+## Ablauf der Sitzung
+
+| Zeit | Phase | Inhalt |
+|---|---|---|
+| 0–5 min | Einstieg | Board herumgeben: Chip, Pins und Buchsen zählen, „was steckt drin" sammeln |
+| 5–25 min | Kurzinput | Blockbild, Speicherblöcke, Peripherie, serielle Schnittstellen |
+| 25–45 min | Übung Board-Steckbrief | vier Schritte: melden, auslesen, schalten, Bus absuchen |
+| 45–50 min | Vergleich und Abgabe | Tabellen vergleichen, Abgabe in `03 ESP Aufbau/` |
+:::
+
+## Was ein Mikrocontroller ist {#sec-mc-aufbau-was}
+
+Ein Mikrocontroller enthält auf einem Chip, wofür ein PC mehrere Bauteile braucht:
+Prozessor, Speicher, Takt und Ein-/Ausgabe. Er hat kein Betriebssystem und kein Laufwerk;
+nach dem Einschalten führt er genau ein Programm aus, immer wieder.
+
+| | PC | Mikrocontroller |
+|---|---|---|
+| Programm | Datei auf dem Laufwerk, vom Betriebssystem gestartet | fest im Flash, startet nach dem Reset von selbst |
+| Betriebssystem | ja, mit Treibern und Mehrbenutzerbetrieb | nein, der Sketch spricht die Hardware direkt an |
+| Anschlüsse | USB, HDMI, Netzwerk | Pins mit wenigen Milliampere, ein USB-Anschluss zum Programmieren |
+| typische Aufgabe | rechnen, darstellen, verwalten | messen, entscheiden, schalten |
+
+Der Unterschied, der beim Programmieren zählt: **Was der Sketch nicht selbst einrichtet, ist
+am Board nicht eingerichtet.** Es gibt keine Systemeinstellung, die eine fehlende Zeile im
+Code ersetzt.
+
+## Das Blockbild {#sec-mc-aufbau-blockbild}
+
+Das Bild zeigt die Blöcke und ihre Verbindung; die gestrichelte Linie ist die Grenze des
+Chips.
+
+![Blockbild eines Mikrocontrollers: oben Zentraleinheit und Speicher, in der Mitte der
+interne Bus, unten Peripherie und Schnittstellen. Der Block der seriellen Schnittstellen ist
+um I²C, SPI, 1-Wire und CAN erweitert. Eigene Darstellung
+(CC BY).](images/Aufbau_Mikrocontroller.png){#fig-mc-aufbau width="100%"}
+
+| Block | Aufgabe | im ESP32 |
+|---|---|---|
+| Zentraleinheit (CPU) | Befehle holen, rechnen, Ablauf steuern | zwei Kerne bis 240 MHz, `loop()` läuft auf Kern 1 |
+| Flash | Programm, Konstanten, Texte | 4 MB extern, zwei App-Slots ([Flash und Partitionen](#sec-mc-flash)) |
+| NVS / EEPROM | wenige Werte, die bleiben sollen | 20 kB Partition, Zugriff über `Preferences` ([NVS oder Dateisystem](#sec-mc-nvs)) |
+| SRAM | laufende Daten, Stack, Heap | 520 kB, rund 300 kB nutzbar ([Stack und Heap](#sec-mc-stack-heap)) |
+| interner Bus | verbindet alle Blöcke, überträgt Adresse, Daten und Steuerung | mehrere Busse und eine Matrix, die Zugriffe verteilt |
+| I/O-Ports | digitale Ein- und Ausgabe, PWM | GPIO 0 bis 39, davon 34 bis 39 nur als Eingang |
+| Analog-Digital-Wandler | Spannung in eine Zahl wandeln | 12 Bit, 0 bis 3,3 V |
+| Timer / Zähler | Zeitbasis, PWM, Zählpulse | vier 64-Bit-Timer, LEDC für PWM |
+| Interrupt-Controller | unterbricht das Programm bei einem Ereignis | jede GPIO kann einen Interrupt auslösen |
+| serielle Schnittstellen | Daten zu anderen Systemen | 3 × UART, 2 × I²C, SPI, CAN (TWAI), 1-Wire per Software |
+
+Zwei Regeln zum Lesen des Bildes:
+
+- **Jeder Block hat Register.** Die CPU schreibt einen Wert in ein Register, der Block ändert
+  daraufhin seinen Zustand. Bibliotheken wie `Wire` oder `OneWire` machen nichts anderes als
+  diese Register zu schreiben und zu lesen.
+- **Alles hängt am Bus.** Kein Block redet am Bus vorbei mit einem anderen; deshalb ist der
+  Bus die häufigste Ursache, wenn zwei Blöcke einander nicht finden.
+
+## Die Zentraleinheit {#sec-mc-aufbau-cpu}
+
+| Teil | Aufgabe |
+|---|---|
+| Steuerwerk | holt den nächsten Befehl, entschlüsselt ihn und gibt die Schritte an die übrigen Teile |
+| Rechenwerk (ALU) | addiert, vergleicht, verknüpft bitweise |
+| Register | schnellster Speicher: Akkumulator für Zwischenwerte, Steuerregister für Einstellungen, Befehlszähler für die nächste Adresse |
+| Takt | gibt den Schritt vor; 240 MHz sind 240 Millionen Schritte je Sekunde |
+
+Der ESP32 hat zwei Kerne. `setup()` und `loop()` laufen auf Kern 1, der WLAN- und
+Bluetooth-Stack auf Kern 0. Ein `delay(1000)` hält deshalb nur den eigenen Sketch an: der
+Funkteil arbeitet weiter, Antworten verschickt der Sketch aber erst nach dem Warten — genau
+die Grenze, die in W40 gemessen wird.
+
+## Die drei Speicherblöcke {#sec-mc-aufbau-speicher}
+
+| Block | behält den Inhalt | Inhalt | Einzelheiten |
+|---|---|---|---|
+| Flash | nach dem Ausschalten | Programm, Konstanten, Texte | [Flash und Partitionen](#sec-mc-flash) |
+| NVS / EEPROM | nach dem Ausschalten | Zähler, Kalibrierwerte, Einstellungen | [NVS oder Dateisystem](#sec-mc-nvs) |
+| SRAM | nur im Betrieb | globale Variablen, Stack, Heap | [Stack und Heap](#sec-mc-stack-heap) |
+
+Merksatz: **Programm in den Flash, Bleibendes ins NVS, Arbeitendes ins SRAM.** Warum das
+SRAM die knappe Ressource ist und was bei Überlauf passiert, steht im Kapitel
+[Speicher des ESP32](#sec-mc-speicher).
+
+## Der interne Bus {#sec-mc-aufbau-bus}
+
+Ein Bus ist eine Gruppe von Leitungen, die sich alle Blöcke teilen.
+
+| Teil des Busses | überträgt | Beispiel |
+|---|---|---|
+| Adressleitungen | welcher Block oder welche Speicherzelle gemeint ist | Adresse eines Registers |
+| Datenleitungen | den eigentlichen Wert | 8, 16 oder 32 Bit gleichzeitig |
+| Steuerleitungen | ob gelesen oder geschrieben wird und wann | Lesen, Schreiben, Takt, Interrupt |
+
+Der ESP32 hat nicht einen Bus, sondern mehrere (APB, AHB) und eine Matrix, die Zugriffe
+zwischen Kernen, Speicher und Peripherie verteilt. Für den Sketch ist das unsichtbar; sichtbar
+wird es erst, wenn zwei Blöcke dieselben Pins beanspruchen.
+
+**Bus ist nicht Netzwerk.** Der interne Bus liegt im Gehäuse, seine Länge zählt in
+Millimetern. Was aus dem Gehäuse hinausgeht, läuft über Pins und eine der Schnittstellen aus
+dem nächsten Abschnitt.
+
+## Die Peripherieblöcke {#sec-mc-aufbau-peripherie}
+
+### Digitale Ports und PWM {#sec-mc-aufbau-gpio}
+
+- Ein GPIO-Pin kennt zwei Zustände: HIGH (3,3 V) und LOW (0 V). `pinMode()` richtet ihn ein,
+  `digitalWrite()` setzt ihn, `digitalRead()` liest ihn.
+- **Nicht jeder Pin ist gleich:** GPIO 34 bis 39 sind reine Eingänge ohne Ausgangstreiber.
+- **Strom:** ein Pin liefert wenige Milliampere (Richtwert 12 mA). Eine LED braucht einen
+  Vorwiderstand, ein Motor oder Relais einen Transistor (W25).
+- **PWM** schaltet einen Pin schnell ein und aus; das Tastverhältnis ergibt einen Mittelwert
+  zwischen 0 V und 3,3 V. Erzeugt wird das im Block LEDC, nicht in der CPU: `ledcWrite()`.
+- **Pegel:** 3,3 V. Ein Bauteil, das 5 V am Eingang erwartet, braucht einen Pegelwandler;
+  5 V direkt am Pin zerstören ihn.
+- **Zuordnung:** welche Pin-Nummer auf welcher Position des DevKits liegt, steht auf der
+  Platine aufgedruckt — die Nummer im Sketch ist die GPIO-Nummer, nicht die Position.
+
+### Analog-Digital-Wandler {#sec-mc-aufbau-adc}
+
+- Wandelt eine Spannung in eine Zahl: 0 bis 3,3 V ergeben 0 bis 4095 (12 Bit). Ein Schritt
+  entspricht 3,3 V geteilt durch 4096, also rund 0,8 mV.
+- `analogRead()` liefert den Rohwert, `analogReadMilliVolts()` rechnet ihn auf Millivolt um.
+- **Die ADC-Eingänge liegen auf GPIO 32 bis 39 sowie auf GPIO 0, 2, 4, 12 bis 15, 25 bis 27.**
+  Der zweite Wandler (ADC2) ist bei aktiver Funkverbindung nicht nutzbar: `analogRead()`
+  liefert dann dauerhaft 4095. Für die Station ab W32 bleiben nur GPIO 32 bis 39.
+- Zwei Pins (GPIO 25, 26) geben über einen Digital-Analog-Wandler eine echte Spannung aus.
+
+### Timer und Zähler {#sec-mc-aufbau-timer}
+
+- Zählt Takte, teilt sie über einen Vorteiler (Prescaler) herunter und meldet bei Überlauf ein
+  Ereignis.
+- `millis()` ist die Zeitbasis der Arduino-Umgebung, `delay()` wartet auf derselben Basis.
+  Periodische Aufgaben ohne Blockieren: `if (millis() - letzte >= 500) { letzte = millis(); … }`.
+- Der ESP32 hat vier 64-Bit-Timer; der LEDC-Block für PWM hat eigene Zähler.
+
+### Interrupt-Controller {#sec-mc-aufbau-interrupt}
+
+- Ein Ereignis — steigende Flanke an einem Pin, Timer-Überlauf, Zeichen im UART — unterbricht
+  das laufende Programm. Die CPU springt in eine Behandlungsroutine (ISR) und kehrt danach
+  zurück.
+- **In der ISR so wenig wie möglich tun:** eine Variable setzen, die im `loop()` ausgewertet
+  wird. Eine ISR mit `delay()` oder `Serial.print()` blockiert das Board.
+- Gemeinsam genutzte Variablen `volatile` deklarieren, sonst optimiert der Compiler den
+  Zugriff weg.
+
+## Serielle Schnittstellen {#sec-mc-aufbau-schnittstellen}
+
+Über die Pins spricht der Mikrocontroller mit der Außenwelt, und fast alle diese Verbindungen
+sind seriell: die Bits gehen nacheinander über eine Leitung. Im Blockbild ist das eine
+Sammelstelle — UART, I²C, SPI, 1-Wire und CAN sitzen im gleichen Gehäuse, unterscheiden sich
+aber in Leitungszahl, Takt und Adressierung.
+
+### Parallel oder seriell {#sec-mc-aufbau-seriell-parallel}
+
+| | parallel | seriell |
+|---|---|---|
+| Leitungen | eine je Bit, etwa 8 Datenleitungen | eine Datenleitung, Bits nacheinander |
+| Takt | gemeinsamer Takt, alle Bits gleichzeitig | eigener Takt oder vereinbarte Bitrate |
+| Strecke | kurz, im Gehäuse oder auf der Platine | Meter über Kabel |
+| Beispiel | interner Bus im Blockbild | UART, I²C, SPI, 1-Wire, CAN |
+
+Der interne Bus ist parallel, alles was über einen Stecker geht ist seriell.
+
+### Asynchron oder getaktet {#sec-mc-aufbau-takt}
+
+- **Asynchron (UART, 1-Wire, CAN):** es gibt keine Taktleitung. Sender und Empfänger halten
+  dieselbe Bitrate ein; bei UART steht die Baudrate in beiden Sketchen.
+- **Getaktet (I²C, SPI):** eine Seite gibt den Takt vor (Master), die andere übernimmt ihn.
+  Ein Abgleich der Bitrate entfällt.
+- **Pegel und Codierung** legt die Schnittstelle fest: I²C arbeitet mit offenen Kollektoren und
+  Pull-up-Widerständen, CAN differentiell mit zwei verdrillten Leitungen.
+
+### UART — die Verbindung zum PC {#sec-mc-aufbau-uart}
+
+- Zwei Datenleitungen, gekreuzt: `TX` des einen an `RX` des anderen, dazu `GND`. Kein Takt,
+  feste Baudrate — im Skriptum 115200.
+- Rahmen je Zeichen: Startbit, 8 Datenbits, Stoppbit, also 10 Bit für ein Byte und rund
+  11 500 Zeichen je Sekunde.
+- **Im Unterricht:** `Serial` über den USB-Serial-Wandler zum Serial Monitor, Board zu Board im
+  7. Semester (W6), PC als zweites System (W9).
+- Typischer Fehler: verschiedene Baudraten ergeben Zeichensalat statt Text.
+
+### I²C — zwei Leitungen für viele Teilnehmer {#sec-mc-aufbau-i2c}
+
+- Zwei Leitungen: `SDA` für Daten und `SCL` für den Takt, dazu die Versorgung. Beim ESP32
+  standardmäßig GPIO 21 und GPIO 22.
+- Beide Leitungen sind offene Kollektoren: **Pull-up-Widerstände gegen 3,3 V sind Pflicht**
+  (typisch 4,7 kΩ; viele Sensormodule bringen sie mit).
+- Jeder Teilnehmer hat eine Adresse (7 Bit, nutzbar sind 0x08 bis 0x77). Der Master gibt Takt
+  und Adresse vor, der Angesprochene bestätigt mit einem Quittungsbit.
+- Geschwindigkeit: 100 kbit/s im Standardbetrieb, 400 kbit/s im Fast Mode.
+- Im Sketch: `Wire` mit `beginTransmission()`, `write()`, `endTransmission()` und
+  `requestFrom()`. Die Adresse steht im Datenblatt des Moduls.
+
+### SPI — getaktet und schnell {#sec-mc-aufbau-spi}
+
+- Vier Leitungen: `SCK` für den Takt, `MOSI` vom Master zum Gerät, `MISO` vom Gerät zum
+  Master, `CS` als Auswahlleitung je Gerät.
+- **Auswahl über `CS`:** der Master zieht die Leitung des gemeinten Geräts auf LOW, die
+  übrigen bleiben HIGH und schweigen. Eine Adresse im Datenverkehr gibt es nicht.
+- Senden und Empfangen laufen gleichzeitig über zwei Datenleitungen; üblich sind einige
+  MHz bis wenige 10 MHz.
+- **Im Unterricht** nur als Ausblick: SD-Karte oder Display. Die Übungen des Semesters kommen
+  ohne SPI aus.
+
+### 1-Wire — ein Kontakt für den Sensor {#sec-mc-aufbau-onewire}
+
+- Eine Datenleitung, dazu `GND` und Versorgung. Dieselbe Leitung trägt Takt und Daten; das
+  Timing erzeugt die Software (Bibliothek `OneWire`), der ESP32 hat dafür keinen eigenen
+  Block im Gehäuse.
+- **Pull-up 4,7 kΩ gegen 3,3 V ist Pflicht**, sonst findet der Bus kein Gerät.
+- Jedes Gerät trägt eine 64-Bit-ROM-Adresse; mehrere DS18B20 an einer Leitung lassen sich
+  damit unterscheiden.
+- **Im Unterricht:** der einzige Sensor der Klasse, DS18B20 in W29 (4,7 kΩ, ROM-Adresse
+  auslesen, Temperatur lesen). Bei 12 Bit Auflösung dauert eine Wandlung bis 750 ms.
+
+### CAN — Botschaften statt Adressen {#sec-mc-aufbau-can}
+
+- Zwei verdrillte Leitungen, `CAN_H` und `CAN_L`, differentiell übertragen: eine Störung wirkt
+  auf beide Leitungen gleich und fällt in der Differenz heraus. Deshalb sind einige Meter im
+  Fahrzeug und in Anlagen möglich.
+- Statt einer Geräteadresse trägt jede Botschaft eine Kennung (11 Bit, erweitert 29 Bit). Bis
+  1 Mbit/s auf kurzen Strecken, weniger auf langen.
+- Prüfsumme und Quittung sind Teil des Protokolls; ein Fehler auf der Leitung fällt deshalb
+  auf.
+- **Im ESP32 steckt der Controller (TWAI), aber nicht der Transceiver.** Ohne einen Baustein
+  wie SN65HVD230 gibt es keine Verbindung auf der Leitung. Im Skriptum bleibt CAN beim
+  Überblick: die Schnittstellenkommunikation wird im 7. Semester an UART und 1-Wire geübt.
+
+### Die Schnittstellen im Vergleich {#sec-mc-aufbau-vergleich}
+
+| Schnittstelle | Leitungen | Takt | Auswahl des Teilnehmers | Bitrate (typisch) | Strecke | Einsatz im Skriptum |
+|---|---|---|---|---|---|---|
+| UART | 2 + `GND` | asynchron, Baudrate | keine, Punkt zu Punkt | 9,6 bis 115,2 kbit/s | wenige Meter | Serial Monitor, Board zu Board (7. Sem) |
+| I²C | 2 + Versorgung | Master, 100 oder 400 kHz | 7-Bit-Adresse | 100 bis 400 kbit/s | bis etwa 1 m | Sensoren und Displays, Bus-Scan in der Übung |
+| SPI | 4, davon `CS` je Gerät | Master, bis einige 10 MHz | Auswahlleitung `CS` | 1 bis 20 Mbit/s | bis etwa 1 m | Ausblick: SD-Karte, Display |
+| 1-Wire | 1 + `GND` | asynchron, Timing in Software | 64-Bit-ROM-Adresse | 15,4 kbit/s | einige Meter | DS18B20, W29 |
+| CAN | 2, differentiell | asynchron, feste Bitrate | 11- oder 29-Bit-Kennung | bis 1 Mbit/s | 40 m bei 1 Mbit/s | Überblick, ohne Übung |
+
+Fünf Merksätze, an denen sich die Tabelle aufhängen lässt:
+
+- **UART: zwei Drähte, ein Partner.** Die Baudrate muss auf beiden Seiten gleich sein.
+- **I²C: zwei Drähte, viele Adressen.** Pull-ups gehören dazu, sonst bleibt der Bus stumm.
+- **SPI: vier Drähte, schnell, Auswahlleitung.** Kein Adressieren, aber eine Leitung je Gerät.
+- **1-Wire: ein Draht, Sensor mit eigener Adresse.** Timing macht die Software.
+- **CAN: zwei Drähte, Botschaft mit Kennung.** Robust gegen Störungen, braucht einen
+  Transceiver.
+
+:::{.callout-warning}
+## Fünf Fehler, die jeden Bus stilllegen
+
+| Fehler | Symptom | Abhilfe |
+|---|---|---|
+| `SDA` und `SCL` vertauscht | `endTransmission()` liefert 2, kein Teilnehmer gefunden | Leitungen tauschen |
+| Pull-up fehlt | Leitung bleibt auf LOW, Bus findet nichts | 4,7 kΩ gegen 3,3 V |
+| Baudrate im Monitor passt nicht zu `Serial.begin()` | Zeichensalat statt Text | `monitor_speed` prüfen |
+| 5-V-Gerät direkt am Pin | Pin oder Board defekt | Pegelwandler dazwischen |
+| ADC2-Pin bei verbundenem WLAN | Wert konstant 4095 | ADC1, also GPIO 32 bis 39, verwenden |
+:::
+
+### Wo die Schnittstellen im Semester gebraucht werden {#sec-mc-aufbau-einsatz}
+
+| Woche | Lehrplan-Stichwort | Block aus dem Bild | Schnittstelle |
+|---|---|---|---|
+| W24 | Peripherie: erste Ausgabe | CPU, Speicher, I/O | UART zum Serial Monitor |
+| W25 | Peripherie: digitale Eingabe | I/O-Ports | GPIO mit Pull-up |
+| W26 | Peripherie: Analogwert erfassen | Analog-Digital-Wandler | GPIO 32 bis 39 |
+| W27 | Peripherie: Ausgang modulieren | Timer, LEDC | GPIO |
+| W29 | Peripherie: Sensor am Bus | serielle Schnittstellen | 1-Wire, DS18B20 |
+| W38–W41 | Peripherie und Server zusammen | alle Blöcke | WLAN, HTTP |
+| 7. Sem, W6 | Schnittstellenkommunikation | serielle Schnittstellen | UART zwischen zwei Systemen |
+
+## Wie die Blöcke zusammenarbeiten {#sec-mc-aufbau-zusammenwirken}
+
+Ein Messwert vom DS18B20 bis zur Anzeige im Browser (W38) durchläuft fast jeden Block:
+
+```text
+DS18B20 --1-Wire (GPIO 4)--> Treiber im Sketch --> Variable im SRAM
+                                                        |
+                                        loop(): lesen, rechnen, formatieren
+                                                        |
+                              WLAN-Stack auf Kern 0 --> HTTP-Antwort
+                                                        |
+                                    Client im Browser zeigt den Wert
+```
+
+- Der **Sensor** liefert Bits über die 1-Wire-Leitung, die Bibliothek wartet auf das Timing.
+- Der Wert landet in einer **Variablen im SRAM**; das Programm im Flash kommt nur über den Bus
+  an diese Variable.
+- Der **Webserver** baut aus dem Wert eine Antwort und schickt sie über das Funkmodul.
+- Jeder Schritt gehört zu einem Block aus dem Bild. Bei einer Fehlersuche lässt sich deshalb
+  eingrenzen, wo es hakt: Sensor, Leitung, Sketch oder Funkverbindung.
+
+## Verständnisfragen {#sec-mc-aufbau-fragen}
+
+1. Nenne die Blöcke aus @fig-mc-aufbau, die bei `digitalWrite(2, HIGH)` beteiligt sind, in der
+   Reihenfolge ihres Arbeitens.
+2. Warum braucht I²C Pull-up-Widerstände, SPI aber nicht?
+3. Zwei Boards sollen über UART Daten tauschen. Welche zwei Einstellungen müssen auf beiden
+   Seiten gleich sein, obwohl es keine Taktleitung gibt?
+4. Der ESP32 hat keinen 1-Wire-Block. Wie liest der Sketch trotzdem einen DS18B20, und was
+   übernimmt dabei die Bibliothek `OneWire`?
+5. Ein Sketch liefert bei `analogRead(27)` dauerhaft 4095, während das WLAN verbunden ist.
+   Welcher Umstand steckt dahinter, und welche Pins sind die Abhilfe?
+6. Warum genügt für CAN der Controller im ESP32 nicht, und wozu dient der Transceiver?
+
+## Übung: Board-Steckbrief {#sec-mc-aufbau-lab}
+
+Ziel: das eigene Board auslesen, einen Pin schalten und einen Bus absuchen — für jeden Block
+aus dem Bild ein Nachweis, dass er vorhanden ist und arbeitet.
+
+**Voraussetzungen:** PlatformIO in VS Code, ESP32-DevKit per USB, eine LED mit 220 Ω
+Vorwiderstand. Bedienung wie im Abschnitt
+[Werkzeug: PlatformIO in VS Code](#sec-mc-lab-werkzeug): `Build`, `Upload`, `Serial Monitor`.
+
+### Schritt 1 — Projekt anlegen und melden {#sec-mc-aufbau-lab-1}
+
+Neues PlatformIO-Projekt, Board `Espressif ESP32 Dev Module`, Framework Arduino. In
+`platformio.ini` die Zeilen für Monitor und Fehlerdecoder ergänzen:
+
+```ini
+; platformio.ini
+[env:esp32dev]
+platform = espressif32
+board = esp32dev
+framework = arduino
+monitor_speed = 115200
+monitor_filters = esp32_exception_decoder   ; loest Backtraces in Datei und Zeile auf
+```
+
+```cpp
+#include <Arduino.h>
+
+void setup() {
+  Serial.begin(115200);
+  delay(300);
+  Serial.println("Board laeuft");
+}
+
+void loop() {
+  delay(1000);
+}
+```
+
+**Aufgabe:** `Build`, dann `Upload`, dann `Serial Monitor`. Die Zeile `Board laeuft` muss
+erscheinen. Bleibt der Monitor leer, zuerst die Baudrate im Monitor prüfen und den Monitor vor
+dem nächsten Upload schließen.
+
+### Schritt 2 — Board auslesen {#sec-mc-aufbau-lab-2}
+
+```cpp
+#include <Arduino.h>
+
+void setup() {
+  Serial.begin(115200);
+  delay(300);
+  Serial.printf("Chip         : %s\n", ESP.getChipModel());
+  Serial.printf("Revision     : %u\n", ESP.getChipRevision());
+  Serial.printf("Kerne        : %u\n", ESP.getChipCores());
+  Serial.printf("Takt         : %u MHz\n", ESP.getCpuFreqMHz());
+  Serial.printf("Flash gesamt : %u B\n", ESP.getFlashChipSize());
+  Serial.printf("Heap frei    : %u B\n", ESP.getFreeHeap());
+}
+
+void loop() {
+  delay(1000);
+}
+```
+
+**Aufgabe:** die sechs Werte in die Tabelle eintragen. Ordne jeden Wert einem Block aus
+@fig-mc-aufbau zu. Frage: Warum meldet `Chip` einen anderen Namen als der Aufdruck auf dem
+Modul?
+
+### Schritt 3 — Pin schalten {#sec-mc-aufbau-lab-3}
+
+```cpp
+#include <Arduino.h>
+
+const uint8_t LED_BOARD = 2;    // LED auf dem DevKit
+const uint8_t LED_PIN   = 4;    // eigene LED, 220 Ohm gegen GND
+
+void setup() {
+  pinMode(LED_BOARD, OUTPUT);
+  pinMode(LED_PIN, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(LED_BOARD, HIGH);
+  digitalWrite(LED_PIN, HIGH);
+  delay(250);
+  digitalWrite(LED_BOARD, LOW);
+  digitalWrite(LED_PIN, LOW);
+  delay(750);
+}
+```
+
+**Aufgabe:** beide LEDs müssen im Takt 250 ms an und 750 ms aus leuchten. Vergleiche die
+Helligkeit der beiden: die Board-LED hat ihren Widerstand schon eingebaut, die eigene nicht.
+Welcher Block schaltet, und warum braucht die eigene LED einen Vorwiderstand (Rechnung wie in
+W25)?
+
+### Schritt 4 — Bus absuchen {#sec-mc-aufbau-lab-4}
+
+```cpp
+#include <Arduino.h>
+#include <Wire.h>
+
+void setup() {
+  Serial.begin(115200);
+  delay(300);
+  Wire.begin(21, 22);                        // SDA, SCL — Standard beim ESP32
+  Serial.println("I2C-Scan 0x01 bis 0x7F");
+  uint8_t gefunden = 0;
+  for (uint8_t adresse = 1; adresse < 127; adresse++) {
+    Wire.beginTransmission(adresse);
+    if (Wire.endTransmission() == 0) {       // 0 = Teilnehmer hat geantwortet
+      Serial.printf("  Teilnehmer bei 0x%02X\n", adresse);
+      gefunden++;
+    }
+  }
+  Serial.printf("gefunden: %u\n", gefunden);
+}
+
+void loop() {
+  delay(1000);
+}
+```
+
+**Erwartung:** In der Klasse hängt kein I²C-Gerät am Bus, der Scan endet mit
+`gefunden: 0`. Das ist ein gültiges Messergebnis und kein Fehler.
+
+**Aufgabe:** das Ergebnis notieren. Dann ohne Gerät prüfen, was ein vertauschtes Leitungenpaar
+macht: `Wire.begin(22, 21)` eintragen, `Upload`, Ausgabe vergleichen. Erkläre den Unterschied
+zwischen „kein Teilnehmer" und „Bus antwortet nicht".
+
+### Messwerttabelle und Abgabe {#sec-mc-aufbau-lab-abgabe}
+
+| Größe | Schritt | Wert |
+|---|---|---|
+| Chip-Modell | 2 |  |
+| Revision | 2 |  |
+| Kerne | 2 |  |
+| Takt in MHz | 2 |  |
+| Flash gesamt in Byte | 2 |  |
+| Heap frei in Byte | 2 |  |
+| eigener LED-Pin am Board | 3 |  |
+| Teilnehmer am I²C-Bus | 4 |  |
+
+**Nachweis in `03 ESP Aufbau/`:**
+
+- `platformio.ini` und `src/main.cpp` des Steckbriefs, lauffähig
+- Screenshot des Serial Monitors mit der Board-Info und dem Ergebnis des Bus-Scans
+- die ausgefüllte Tabelle, je Zeile ein Satz: welcher Block aus @fig-mc-aufbau dahintersteckt
+
+:::{.callout-tip}
+## Vertiefung (Zeitreserve, nicht Pflichtstoff)
+
+- **Zweiter Teilnehmer am I²C-Bus:** ein Modul mit eigener Adresse anschließen (Uhr, Display),
+  Scan wiederholen und die gefundene Adresse im Sketch verwenden. Erst damit zeigt sich, wozu
+  die Adresse gut ist.
+- **SPI mit SD-Karte:** `SD.begin(cs)` und eine Datei schreiben; die vier Leitungen mit den
+  zwei Leitungen von I²C vergleichen.
+- **CAN einordnen:** Transceiver SN65HVD230, Anschluss `CAN_H` und `CAN_L`; ohne Aufbau, nur
+  als Ausblick auf das 7. Semester.
+- **PWM am Oszilloskop**, wenn eines vorhanden ist: Tastverhältnis bei 25 %, 50 % und 75 %
+  sichtbar machen.
+:::

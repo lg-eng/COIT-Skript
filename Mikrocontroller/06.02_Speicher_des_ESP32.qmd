@@ -1,0 +1,446 @@
+# Speicher des ESP32 {#sec-mc-speicher}
+
+**Lernziele**
+
+* die Speicherarten eines Rechners und ihre Aufgabe nennen
+* die Speicher des ESP32 mit Größe und Verwendung zuordnen
+* sagen, was passiert, wenn der falsche Speicher verwendet wird
+* Überlauf von Stack, Heap und Flash an der Meldung erkennen
+* die Speicherwerte des eigenen Boards messen und deuten
+
+Programm und Daten liegen nie im selben Speicher. Wer weiß, welcher Speicher wofür da ist,
+deutet die Meldungen eines vollen Boards, statt zu raten. Das Kapitel geht dafür drei
+Schritte: erst die Speicherarten allgemein, dann ihre Lage im ESP32, dann die zwei
+typischen Fehler — falscher Speicher und voller Speicher.
+
+:::{.callout-note}
+## Ablauf der Sitzung
+
+| Zeit | Phase | Inhalt |
+|---|---|---|
+| 0–5 min | Einstieg mit Absturz | Sketch mit 40 kB lokalem Puffer per `Upload` übertragen, Board startet neu; Ursache offen lassen |
+| 5–25 min | Kurzinput | Speicherarten, Speicher im ESP32, falscher Speicher, Überlauf |
+| 25–45 min | Übung Speicher-Labor | fünf Schritte, je eine Zeile ändern, Messwerte in die Tabelle |
+| 45–50 min | Vergleich und Abgabe | Messwerte deuten, Abgabe in `04 ESP Speicher/` |
+:::
+
+## Welche Speicherarten gibt es {#sec-mc-arten}
+
+Zwei Eigenschaften unterscheiden die Speicher eines Rechners: ob der Inhalt einen Neustart
+überlebt, und wie aufwendig es ist, hineinzuschreiben.
+
+| Speicher | flüchtig | typische Größe | Aufgabe |
+|---|---|---|---|
+| Register | ja | Byte | Rechenwerte der CPU, vom Compiler verwaltet |
+| Cache | ja | kB bis MB | Kopie häufig gelesener Flash-Inhalte, spart Wartezeit |
+| RAM (SRAM, DRAM) | ja | kB bis GB | laufendes Programm: Variablen, Stack, Heap |
+| ROM | nein | kB | feste Routinen, vom Hersteller eingebrannt, nicht änderbar |
+| Flash | nein | MB | Programm, Dateien, Einstellungen; blockweise löschbar |
+| EEPROM, eFuse | nein | Byte bis kB | wenige Werte, selten oder einmal geschrieben |
+| Speicherkarte | nein | GB | große Datenmengen, austauschbar |
+
+Drei Merksätze, die den Rest des Kapitels tragen:
+
+- **Flüchtig heißt schnell und weg.** RAM lässt sich im Betrieb beliebig beschreiben, nach
+  dem Ausschalten ist der Inhalt verloren.
+- **Nicht flüchtig heißt bleiben, aber umständlich.** Flash wird blockweise gelöscht und
+  geschrieben, dafür überlebt der Inhalt den Reset.
+- **Arbeitspuffer gehören ins RAM, alles Bleibende in Flash oder eFuse.**
+
+## Welche Speicher der ESP32 hat {#sec-mc-bereiche}
+
+Der ESP32 trägt einen Teil davon im Gehäuse, der Flash ist ein eigener Chip auf dem Modul.
+
+| Bereich | Größe (typisch) | Art | wofür im ESP32 |
+|---|---|---|---|
+| Register | wenige Byte | flüchtig, im Kern | Rechenwerte |
+| SRAM, Codebereich (IRAM) | 128 kB Adressbereich | flüchtig | Code, der aus dem RAM laufen muss, etwa Interrupt-Routinen |
+| SRAM, Datenbereich (DRAM) | 520 kB, rund 300 kB nutzbar | flüchtig | globale Variablen, Stack, Heap |
+| ROM | 448 kB | nicht flüchtig, im Chip | Bootloader, feste Funktionen |
+| RTC-Speicher | 8 kB | bleibt im Deep Sleep | wenige Werte über den Schlaf retten |
+| eFuse | 1 kB | nicht flüchtig, einmal beschreibbar | MAC-Adresse, Kalibrierwerte |
+| Flash, extern | 4 MB | nicht flüchtig | Programm, Dateisystem, NVS, Bootloader |
+
+**Das Programm liegt im Flash und wird über den Cache von dort gelesen; gearbeitet wird im
+RAM.** Damit ist RAM die knappe Ressource: 520 kB statt Gigabyte, kein virtueller Speicher,
+keine Auslagerung. Die Zahlen sind Gerätedaten, keine Vorgabe — jedes Board meldet seine
+eigenen Werte (`ESP.getFlashChipSize()`, `ESP.getHeapSize()`, `ESP.getFreeHeap()`). Module
+mit PSRAM (WROVER) haben mehr RAM; die DevKits in der Klasse haben keines.
+
+| | PC | ESP32-DevKit |
+|---|---|---|
+| Arbeitsspeicher | 8–32 GB | 520 kB SRAM, rund 300 kB nutzbar |
+| Programmspeicher | SSD im GB-Bereich | 4 MB Flash, 1,25 MB je App-Slot |
+| Auslagerung, virtueller Speicher | ja | nein |
+| Verhalten bei Überlauf | Programm wird mit Meldung beendet | Board startet neu oder rechnet falsch weiter |
+
+### Wie sich das RAM aufteilt: globale Variablen, Stack, Heap {#sec-mc-stack-heap}
+
+```text
+0x3FFE0000  +---------------------------+
+            | Stack (waechst nach       |  lokale Variablen,
+            |        unten)             |  Rücksprungadressen
+            |            |              |
+            |            v              |
+            |                           |
+            |         frei              |
+            |                           |
+            |            ^              |
+            |            |              |
+            | Heap  (waechst nach oben) |  malloc, new, String,
+            |                           |  std::vector, Task-Stacks
+            +---------------------------+
+            | .bss    Globale ohne      |  globale Variablen,
+            |         Startwert         |  Startwert 0
+            +---------------------------+
+            | .data   initialisierte    |  globale Variablen
+            |         Globale           |  mit Startwert
+0x3FFB0000  +---------------------------+
+```
+
+| | globale Variablen (`.data`, `.bss`) | Stack | Heap |
+|---|---|---|---|
+| entsteht durch | Deklaration außerhalb jeder Funktion | lokale Variablen, Funktionsaufrufe | `malloc`, `new`, `String`, `std::vector` |
+| Größe | im Build bekannt, steht im TERMINAL nach dem Build (Zeile `RAM:`) | fest, 8 kB im Loop-Task | was übrig ist, rund 300 kB |
+| Freigabe | nie, gilt für die ganze Laufzeit | automatisch beim Verlassen der Funktion | von Hand mit `free` beziehungsweise `delete` |
+| typischer Fehler | zu viele Puffer kosten dauerhaft RAM | Überlauf durch großen lokalen Puffer, Rekursion | Leck, fehlende Prüfung des Rückgabewerts |
+| Symptom | Prozentwert in der Zeile `RAM:` steigt, sonst nichts | Neustart, „Stack canary watchpoint triggered" | `nullptr`, danach Absturz bei Adresse 0 |
+| Regel | kleine, feste Puffer für die ganze Laufzeit | nur kleine, kurzlebige Daten | nur wenn nötig, Größe fest, Rückgabewert prüfen |
+
+- **Stack** ist klein und fest. Ein Puffer mit 40 kB liegt nicht hinein, das Board stürzt
+  beim ersten Durchlauf ab. Abhilfe: `static` davor oder global deklarieren.
+- **Heap** ist groß, aber er **fragmentiert**: viele kleine Blöcke ergeben eine große
+  Summe bei kleinem größten zusammenhängenden Block (`ESP.getMaxAllocHeap()`).
+- **`static`** verschiebt einen Puffer aus dem Stack in `.bss`. Er kostet dann dauerhaft
+  RAM, ist aber vorhersehbar — für feste Puffer die richtige Wahl.
+
+### Wie der Flash aufgeteilt ist {#sec-mc-flash}
+
+Der Flash ist kein flacher Speicher: der Bootloader liest bei `0x8000` eine Tabelle und
+erfährt daraus, wo Programm, Dateisystem und Einstellungen liegen.
+
+| Partition | Typ | Größe | Inhalt |
+|---|---|---|---|
+| `nvs` | data | 20 kB | Schlüssel-Wert-Speicher für Einstellungen und Zähler |
+| `otadata` | data | 8 kB | welcher App-Slot beim Start aktiv ist |
+| `app0` | app | 1,25 MB | Programm, Texte, Konstanten |
+| `app1` | app | 1,25 MB | zweiter App-Slot für Update im Betrieb |
+| `spiffs` | data | 1,41 MB | Dateisystem, hier LittleFS |
+| `coredump` | data | 64 kB | Speicherabbild nach einem Absturz |
+
+- Die Aufteilung steht in einer Partitionsdatei des Projekts (`default.csv` bei
+  PlatformIO, eigene Variante als `partitions.csv`).
+- **Wear Levelling:** Flash-Zellen halten typisch 10 000 bis 100 000 Schreibvorgänge aus.
+  Nicht im `loop()` schreiben — Werte sammeln und blockweise ablegen.
+
+### Zwei Arten, im Flash zu speichern {#sec-mc-nvs}
+
+| | NVS (`Preferences`) | Dateisystem (`LittleFS`) |
+|---|---|---|
+| Aufbau | Schlüssel und Wert, typisiert | Verzeichnisbaum mit Dateien |
+| geeignet für | Konfiguration, Kalibrier-Offset, Start-Zähler | Messreihen, CSV-Logs, HTML-Seiten des Servers |
+| Größe | wenige Byte bis einige kB, Partition 20 kB | bis zur Partitionsgröße, hier 1,41 MB |
+| Schreiben | wenig und selten | blockweise, im Minutentakt, nicht pro Messwert |
+| Lesen | `speicher.getUInt("start", 0)` | `LittleFS.open("/log.csv", FILE_READ)` |
+| typischer Fehler | zu viele Schlüssel, Partition voll | Datei nicht geschlossen, dadurch Datenverlust |
+
+Beide Bereiche überleben Reset und Stromausfall. Der flüchtige Rest — Variablen im RAM und
+alles auf Stack und Heap — ist nach dem Neustart weg. Ein Zähler, der weiterlaufen soll,
+gehört deshalb ins NVS und nicht in eine globale Variable.
+
+## Was passiert, wenn der falsche Speicher verwendet wird {#sec-mc-falsch}
+
+Jede Speicherart hat eine Aufgabe. Wer sie tauscht, bekommt keine Meldung mit Zeilenangabe,
+sondern ein Programm, das falsche Werte liefert, langsamer wird oder abstürzt.
+
+| falsch verwendet | Folge | richtig |
+|---|---|---|
+| Einstellung in einer globalen Variablen | nach dem Reset weg | NVS (`Preferences`) |
+| Messreihe im RAM | Heap läuft voll, Daten sind mit dem Reset weg | LittleFS, blockweise schreiben |
+| großer Puffer lokal in der Funktion | Stack-Überlauf, Neustart | `static` oder global, oder Heap |
+| Allokation im `loop()` ohne `free` | Heap läuft voll, Absturz | einmal reservieren oder im gleichen Durchlauf freigeben |
+| Konstante Texte im RAM | RAM verschwendet, im Betrieb fehlt Platz | `const char[]`, liegt im Flash |
+| Arbeitspuffer im Flash erwartet | Schreibzugriff scheitert, Werte bleiben alt | Puffer im RAM, Flash nur für Bleibendes |
+| Datei ohne `close()` | letzte Daten fehlen nach dem Stromausfall | `close()` nach dem Schreiben |
+| Programm größer als der App-Slot | Upload bricht ab | Code kürzen, größere Partition |
+
+Drei dieser Fälle kommen in der Übung vor: der lokale Puffer (Schritt 2), die Allokation im
+`loop()` (Schritt 3) und der Wert, der einen Reset überleben soll (Schritt 4).
+
+## Was passiert, wenn Speicher überläuft {#sec-mc-ueberlauf}
+
+Auf dem ESP32 gibt es keinen Aufpasser: keinen virtuellen Speicher, keine Auslagerung, keine
+Schutzgrenze zwischen zwei Variablen. Ein Überlauf bleibt deshalb nicht lokal, er trifft das
+ganze Programm.
+
+### Wenn der Stack überläuft
+
+Der Stack des Loop-Tasks ist 8 kB groß und liegt fest. Ein lokales Array mit 40 kB
+überschreibt Rücksprungadressen und Nachbarvariablen. Die CPU merkt es am Stack-Schutz und
+meldet *Stack canary watchpoint triggered (loopTask)*; das Board startet neu und läuft in
+dieselbe Falle. Abhilfe: Puffer `static` oder global deklarieren, dann liegt er in `.bss`.
+
+### Wenn der Heap volläuft
+
+`malloc` liefert `nullptr`, sobald kein Block mehr frei ist. Wer den Rückgabewert nicht
+prüft und in den Zeiger schreibt, landet bei Adresse 0: *LoadProhibited*. Vorher sinkt
+`Heap frei` bei jedem Durchlauf — das ist die einzige Warnung, die es gibt. Dazu kommt die
+Fragmentierung: viele kleine Lücken ergeben eine große Summe bei kleinem größtem Block.
+Abhilfe: Rückgabewert prüfen, Speicher freigeben, feste Puffer verwenden.
+
+### Wenn Flash oder Dateisystem voll sind
+
+Die NVS-Partition hat 20 kB, die Dateisystem-Partition 1,41 MB, der App-Slot 1,25 MB. Ist
+einer davon voll, schlägt `putUInt` ohne Meldung fehl, die Datei bleibt leer oder der Upload
+bricht mit *text section exceeds available space in board* ab. Abhilfe: alte Dateien
+löschen (`LittleFS.remove`), blockweise statt pro Messwert schreiben, Partitionen anders
+aufteilen.
+
+### Woran man es erkennt {#sec-mc-fehler}
+
+| Meldung im Serial Monitor | Überlauf von | Abhilfe |
+|---|---|---|
+| Board startet im Sekundentakt neu, `rst:0xc` | Heap, Watchdog oder Versorgung | Heap mitloggen, Puffer verkleinern |
+| `Guru Meditation Error ... Stack canary watchpoint triggered (loopTask)` | Stack | Puffer `static` oder global |
+| `Guru Meditation Error ... LoadProhibited` bei Adresse 0 | Heap, `nullptr` benutzt | Rückgabewert prüfen |
+| Werte werden ohne Fehlermeldung falsch | Pufferüberlauf im RAM | `sizeof`, `strncpy`, Grenzen prüfen |
+| Datei nach Reset leer oder halb geschrieben | Dateisystem, Datei nicht geschlossen | `close()` nach dem Schreiben |
+| Upload bricht ab, „text section exceeds available space in board" | App-Slot im Flash | Code kürzen, Partition anpassen |
+
+## Regeln für knappen Speicher {#sec-mc-regeln}
+
+1. **Feste Puffer statt `String`.** `char text[64]` mit `snprintf` kostet 64 Byte und keine
+   Heap-Verwaltung; `String`-Verkettung im `loop()` erzeugt bei jedem Durchlauf neue
+   Blöcke.
+2. **Allokation aus der Schleife heraushalten.** Einmal beim Start reservieren oder im
+   `loop()` sofort wieder freigeben.
+3. **Rückgabewert prüfen.** `malloc` liefert `nullptr`, wenn kein Block mehr frei ist.
+4. **`sizeof` statt Schätzung.** `snprintf` mit `sizeof(text)` schreibt nie über das Ende.
+5. **Speicher beobachten statt hoffen.** `ESP.getFreeHeap()` und `ESP.getMinFreeHeap()` im
+   Log zeigen, ob ein Programm langsam Speicher verliert.
+6. **Was bleiben soll, gehört ins NVS oder in eine Datei**, nicht in eine Variable.
+
+## Verständnisfragen {#sec-mc-fragen}
+
+1. Warum liegt das Programm im Flash und nicht im RAM — und was wäre der Nachteil, wenn es
+   im RAM läge?
+2. Ein Wert soll einen Neustart überleben. Warum NVS und nicht eine globale Variable?
+3. Warum stürzt ein Programm mit einem 40 kB großen lokalen Array ab, obwohl rund 300 kB
+   Heap frei sind?
+4. Ein Programm meldet 120 kB freien Heap, aber `malloc(20000)` scheitert. Welche Größe
+   musst du dafür ansehen?
+5. Woran erkennst du im Serial Monitor, ob der Stack oder der Heap übergelaufen ist?
+
+## Übung: Speicher-Labor {#sec-mc-lab}
+
+Ziel: die Speicherwerte des eigenen Boards messen, zwei Fehlerbilder selbst erzeugen und
+wieder beheben, einen Wert und eine Messreihe dauerhaft ablegen. Jeder Schritt ändert nur
+wenige Zeilen im gleichen Projekt.
+
+**Voraussetzungen:** PlatformIO in VS Code, das Blink-Projekt aus W24, Board per USB
+verbunden. Es wird nur mit der PlatformIO-Erweiterung gearbeitet, keine Kommandozeile.
+
+```ini
+; platformio.ini
+[env:esp32dev]
+platform = espressif32
+board = esp32dev
+framework = arduino
+monitor_speed = 115200
+monitor_filters = esp32_exception_decoder   ; loest Backtraces in Datei und Zeile auf
+```
+
+Partitionstabelle und Dateisystem bleiben auf der Standardeinstellung von PlatformIO; eine
+eigene Partitionstabelle braucht erst die Vertiefung.
+
+### Was du aus der Theorie brauchst {#sec-mc-lab-vorbereitung}
+
+| Theorie-Abschnitt | brauchst du für |
+|---|---|
+| [Speicherbereiche](#sec-mc-bereiche) | Schritt 1: die gemessenen Zahlen einordnen |
+| [Stack, Heap und globale Variablen](#sec-mc-stack-heap) | Schritt 2 und 3: warum ein Puffer abstürzt und der andere nicht |
+| [Flash und Partitionen](#sec-mc-flash) | Schritt 4 und 5: wo NVS und Datei liegen |
+| [NVS oder Dateisystem](#sec-mc-nvs) | Schritt 4 und 5: welches Werkzeug wofür |
+| [Typische Fehlerbilder](#sec-mc-fehler) | Schritt 2 und 3: die Meldung im Monitor deuten |
+
+### Werkzeug: PlatformIO in VS Code {#sec-mc-lab-werkzeug}
+
+Drei Schaltflächen in der Statusleiste und zwei Anzeigen genügen für das ganze Labor.
+
+| Wo | Was | wofür im Labor |
+|---|---|---|
+| Statusleiste, Häkchen `Build` | übersetzt das Projekt | Werte für RAM und Flash erscheinen im TERMINAL |
+| Statusleiste, Pfeil `Upload` | überträgt und startet neu | jeder Schritt endet mit Upload |
+| Statusleiste, Stecker `Serial Monitor` | zeigt die Ausgabe des Boards, 115200 Baud | alle Messwerte, alle Absturzmeldungen |
+| TERMINAL, Zeilen `RAM:` und `Flash:` | Belegung nach dem Build, mit Prozentwert | Vergleich mit `ESP.getSketchSize()` in Schritt 1 |
+| Serial Monitor, Ausgabe nach einem Absturz | Backtrace | mit `esp32_exception_decoder` steht die Codezeile dabei |
+
+Der Serial Monitor gehört geschlossen, bevor neu übertragen wird, sonst blockiert er den
+COM-Port. Danach öffnet PlatformIO ihn wieder mit der Baudrate aus `monitor_speed`.
+
+### Schritt 1 — Speicher messen {#sec-mc-lab-1}
+
+Die Werte kommen aus der Arduino-API, nicht aus dem Datenblatt. Damit ist die Tabelle eine
+Messung am eigenen Board.
+
+```cpp
+#include <Arduino.h>
+
+void setup() {
+  Serial.begin(115200);
+  delay(300);
+  Serial.printf("Flash gesamt    : %8u B\n", ESP.getFlashChipSize());
+  Serial.printf("Sketch belegt   : %8u B\n", ESP.getSketchSize());
+  Serial.printf("Heap gesamt     : %8u B\n", ESP.getHeapSize());
+  Serial.printf("Heap frei       : %8u B\n", ESP.getFreeHeap());
+  Serial.printf("Groesster Block : %8u B\n", ESP.getMaxAllocHeap());
+}
+
+void loop() {
+  delay(1000);
+}
+```
+
+**Aufgabe:** die fünf Werte in die Tabelle eintragen. Vergleiche `Sketch belegt` mit der
+Zeile `Flash:` im TERMINAL nach dem Build — dort steht `used … bytes from … bytes` — und
+`Heap gesamt` mit der Zeile `RAM:`. Frage: Warum ist `Heap frei` kleiner als `Heap gesamt`?
+
+### Schritt 2 — Stack-Überlauf erzeugen {#sec-mc-lab-2}
+
+```cpp
+#include <Arduino.h>
+
+void loop() {
+  char text[40000];                        // 40 kB lokal: liegt auf dem Stack
+  snprintf(text, sizeof(text), "tick %lu", millis());
+  Serial.println(text);
+  delay(1000);
+}
+```
+
+**Erwartung:** Der Serial Monitor zeigt `Guru Meditation Error` und darunter *Stack canary
+watchpoint triggered (loopTask)*. Der Exception Decoder löst die Adressen auf und nennt die
+Zeile in `src/main.cpp`. Das Board startet neu und wiederholt das.
+
+**Aufgabe:** Meldung als Screenshot sichern. Dann eine Zeile ändern — `static char
+text[40000];` vor `setup()` — und mit `Upload` neu übertragen. Das Programm läuft, der
+Puffer liegt jetzt in `.bss`. Vergleiche `Heap frei` mit Schritt 1: der Puffer kostet
+keinen Heap, sondern dauerhaft RAM.
+
+### Schritt 3 — Heap-Leck erzeugen und beheben {#sec-mc-lab-3}
+
+```cpp
+#include <Arduino.h>
+
+void loop() {
+  uint8_t *puffer = (uint8_t*)malloc(8192);   // 8 kB je Durchlauf, nie freigegeben
+  puffer[0] = 1;                              // Zugriff auf den Block
+  Serial.printf("Heap frei: %6u B\n", ESP.getFreeHeap());
+  delay(500);
+}
+```
+
+**Erwartung:** `Heap frei` sinkt um 8 kB je Durchlauf. Bei rund 300 kB sind das etwa 37
+Blöcke, also nach ungefähr 18 Sekunden `nullptr` und ein `LoadProhibited` bei Adresse 0.
+
+**Aufgabe:** die Werte bis zum Absturz mitnotieren, Meldung als Screenshot sichern. Dann
+`free(puffer);` vor das `delay` setzen und mit `Upload` neu übertragen: der Wert bleibt
+jetzt konstant.
+
+### Schritt 4 — Wert über den Reset merken {#sec-mc-lab-4}
+
+```cpp
+#include <Arduino.h>
+#include <Preferences.h>
+
+Preferences speicher;
+
+void setup() {
+  Serial.begin(115200);
+  delay(300);
+  speicher.begin("station", false);            // Namespace, false = lesen und schreiben
+  uint32_t start = speicher.getUInt("start", 0) + 1;
+  speicher.putUInt("start", start);
+  Serial.printf("Start Nr. %u\n", start);
+  speicher.end();
+}
+
+void loop() {
+  delay(1000);
+}
+```
+
+**Aufgabe:** das Board dreimal mit der Reset-Taste neu starten oder mit `Upload` neu
+übertragen; die Start-Nummer muss weiterlaufen. Danach zum Vergleich eine globale Variable
+`uint32_t start = 0;` verwenden — sie beginnt nach jedem Reset wieder bei 1. Warum?
+
+### Schritt 5 — Messreihe in eine Datei schreiben {#sec-mc-lab-5}
+
+```cpp
+#include <Arduino.h>
+#include <LittleFS.h>
+
+void setup() {
+  Serial.begin(115200);
+  delay(300);
+  if (!LittleFS.begin(true)) {                 // true = beim ersten Mal formatieren
+    Serial.println("LittleFS nicht verfuegbar");
+    return;
+  }
+  File datei = LittleFS.open("/log.csv", FILE_APPEND);
+  datei.printf("%lu;21.5\n", millis());
+  datei.close();
+
+  Serial.printf("belegt: %u von %u B\n",
+                (unsigned)LittleFS.usedBytes(), (unsigned)LittleFS.totalBytes());
+
+  File lesen = LittleFS.open("/log.csv", FILE_READ);
+  while (lesen.available()) Serial.write(lesen.read());
+  lesen.close();
+}
+
+void loop() {
+  delay(1000);
+}
+```
+
+**Aufgabe:** dreimal zurücksetzen und prüfen, ob die Datei drei Zeilen enthält; die
+belegte Größe mit `usedBytes()` verfolgen. Zum Schluss `LittleFS.remove("/log.csv")`
+einmal aufrufen und prüfen, ob die Datei weg ist.
+
+### Messwerttabelle und Abgabe {#sec-mc-lab-abgabe}
+
+| Größe | Schritt | Wert |
+|---|---|---|
+| Flash gesamt in Byte | 1 |  |
+| Sketch belegt in Byte | 1 |  |
+| Heap gesamt in Byte | 1 |  |
+| Heap frei in Byte | 1 |  |
+| größter Block in Byte | 1 |  |
+| Heap frei in Byte, 15 s nach dem Leck | 3 |  |
+| Start-Nummer nach dem dritten Reset | 4 |  |
+| belegter Platz in LittleFS in Byte | 5 |  |
+
+**Nachweis in `04 ESP Speicher/`:**
+
+- `platformio.ini` und `src/main.cpp` des Labors, lauffähig
+- die ausgefüllte Tabelle mit zwei Sätzen Deutung: Warum stürzt der Stack ab, warum der
+  Heap nicht sofort?
+- Screenshot der Meldung aus Schritt 2 und der Meldung aus Schritt 3
+
+:::{.callout-tip}
+## Vertiefung (Zeitreserve, nicht Pflichtstoff)
+
+- **Fragmentierung zeigen:** 12 Blöcke zu 8 kB belegen, dazwischen je 64 Byte, dann die
+  großen freigeben. `Heap frei` bleibt hoch, `malloc(9000)` scheitert trotzdem — „frei"
+  ist nicht „verfügbar".
+- **Exception Decoder abschalten:** `monitor_filters` in `platformio.ini` entfernen und
+  einen Absturz auslösen. Ohne Filter stehen nur Adressen im Monitor, mit Filter Datei und
+  Zeile — das ist der Unterschied, den der Filter macht.
+- Eigene Partitionstabelle mit größerem App-Slot und kleinerem Dateisystem bauen:
+  `board_build.partitions = partitions.csv` in `platformio.ini`, Datei ins Projekt.
+- Speicher mit `heap_caps_get_largest_free_block(MALLOC_CAP_8BIT)` und
+  `uxTaskGetStackHighWaterMark(NULL)` beobachten.
+- PSRAM-Variante verwenden und `heap_caps_malloc(size, MALLOC_CAP_SPIRAM)` vergleichen,
+  falls ein WROVER-Board vorhanden ist.
+:::

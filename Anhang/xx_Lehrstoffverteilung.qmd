@@ -1,0 +1,283 @@
+# Lehrstoffverteilung COIT — Wochenplan nach Lehrplan {#sec-lehrstoffverteilung .unnumbered}
+
+> **Status:** Arbeitsgrundlage. Neu abgeleitet aus dem Lehrplan (BGBl. II Nr. 240/2016,
+> Anlage 1.7, Abschnitt B.3). Frühere Themenlisten, Ausbaustufen und Reihenfolgen sind
+> bewusst nicht übernommen — der Lehrplan gibt die Reihenfolge vor.
+
+## Prinzip
+
+Der Lehrplan nennt je Semester wenige Stichworte. Diese Stichworte sind der Taktgeber:
+
+1. **Ein Lehrplan-Stichwort pro Woche** — nie zwei, nie keines.
+2. **Jedes Stichwort wird in derselben Woche praktisch geübt.** Die Übung erzeugt einen
+   Nachweis (Datei, Screenshot, Protokoll, Video).
+3. **Theorie folgt der Übung**, wo es geht: Aufgabe zeigen → scheitern lassen → Begriff
+   einführen → Aufgabe lösen.
+4. **Nichts unterrichten, was nicht im Lehrstoff steht.** Was darüber hinausgeht, ist
+   Zeitreserve oder Vertiefung für schnelle Schüler:innen — nicht Pflichtstoff
+   (siehe [Außerhalb des Lehrplans](#sec-ausserhalb)).
+
+Die Übungen bauen aufeinander auf und wachsen über die Semester zu einem Gerät zusammen.
+Taktgeber bleibt aber der Lehrplan, nicht das Gerät: Wenn ein Stichwort ohne Hardware
+unterrichtet wird (Betriebssysteme, HTML), ist die Übung eben am PC.
+
+**Der ESP32 ist der Server, nicht der PC.** Der PC ist Entwicklungsumgebung und Client.
+Die HTML/CSS-Seiten aus dem 5. Semester sind Vorarbeit — ab dem 6. Semester liefert sie
+das Board selbst aus (KM 6: „client- und serverseitige Technologien einsetzen"). Der
+Webserver im 5. Semester (`http.server` unter Linux, W9) ist nur der Nachweis, dass ein
+Dienst läuft — nicht der Weg, auf dem die Station später bedient wird.
+
+## Rahmenbedingungen {#sec-rahmen}
+
+| Punkt | Stand | Konsequenz |
+|---|---|---|
+| WSL2 auf den Schüler-PCs | freigegeben, Adminrechte geklärt | Betriebssystem-Übungen laufen in WSL2 |
+| ESP32 | ein Board pro Schüler:in | Peripherie-Übungen ab dem 6. Semester; für Zwei-Systeme-Übungen ein zweites Board pro Team |
+| Temperatursensor | DS18B20 (1-Wire), 4,7 kΩ Pull-up | einziger digitaler Sensor; DHT11/BME280 entfallen (zu teuer) |
+| Abgabe und Organisation | MS Teams | eine Teams-Aufgabe pro Woche, Portfolio-Ordner pro Schüler:in |
+
+## Lehrplan-Grundlage {#sec-lehrplan}
+
+**Gegenstand:** Pflichtgegenstand der Ausbildungsschwerpunkte B.1–B.4, Variante
+**B.3 „Computer- und Informationstechnik"**. **Stundentafel** (Anlage 1.7, I.2 und I.1):
+**2 Semesterwochenstunden in der 3. Klasse (Sem. 5 und 6) und 2 in der 4. Klasse
+(Sem. 7 und 8)**, Summe 8 Semesterwochenstunden, Lehrverpflichtungsgruppe I. Es sind
+keine Übungsstunden in Klammern ausgewiesen — die Praxis ist im Gegenstand enthalten.
+
+**Lehrstoff, wörtlich:**
+
+| Sem. | Kompetenzmodul | Bereich | Lehrstoff |
+|---|---|---|---|
+| 5. | KM 5 | Betriebssysteme | Konfiguration, Installation und Wartung eines Betriebssystems |
+| 5. | KM 5 | Programmiersprachen | Dateiverwaltung |
+| 5. | KM 5 | Web- und Netzwerkprogrammierung | Statische HTML-Seiten, Grafikformate, CSS |
+| 6. | KM 6 | Hardwarenahe Programmierung | Software zur Ansteuerung von Peripheriekomponenten |
+| 6. | KM 6 | Web- und Netzwerkprogrammierung | Client-Server-Technologie |
+| 7. | KM 7 | Hardwarenahe Programmentwicklung | Schnittstellenkommunikation zwischen Systemen, Datenerfassung |
+| 8. | KM 8 | Softwareentwicklung | Projektmanagement, Softwaredokumentation |
+
+**Bildungs- und Lehraufgabe, wörtlich (sie steuert die Tiefe, nicht die Reihenfolge):**
+
+- KM 5 — *Betriebssysteme:* „für Client und Server ein Betriebssystem sowie die
+  wesentlichen Dienste installieren, warten und konfigurieren" · *Programmiersprachen:*
+  „Datenstrukturen speichern" · *Web:* „einfache Webseiten erstellen und
+  benutzerfreundlich gestalten".
+- KM 6 — *Hardwarenahe Programmierung:* „Mikrocontrollerprogramme zur Ansteuerung von
+  Peripheriekomponenten erstellen" · *Web:* „client- und serverseitige Technologien
+  einsetzen".
+- KM 7 — „Software für Mikrocontroller erstellen, in Betrieb nehmen, testen und
+  dokumentieren; Software zur Kommunikation zwischen Systemen entwickeln".
+- KM 8 — „Methoden der Softwareentwicklung anwenden sowie diese dokumentieren".
+
+## Wochenraster und Leistungsfeststellung {#sec-geruest}
+
+| UE | Inhalt |
+|---|---|
+| UE 1 | 5 Wiederholungsfragen (Stoff der Vorwochen), dann Kurzinput zum Lehrplan-Stichwort (max. 20 min) |
+| UE 2 | Übung, Ergebnis dokumentieren, in Teams abgeben |
+
+- **Alle 14 Tage:** unangesagte Mitarbeitsüberprüfung (5 min, eine Aufgabe).
+- **2 Tests pro Semester** (15 min, in einer UE mit Nachbesprechung).
+- **1 bewertete Abgabe pro Semester** = das Ergebnis des Semesterblocks.
+- Bewertungsvorschlag: Übungsnachweise 40 %, Tests 25 %, bewertete Abgabe/Abschlussarbeit 35 %.
+- **Ablage:** pro Schüler:in ein Ordner in Teams, Unterstruktur `01_os/`, `02_dateien/`,
+  `03_web/`, `04_mc/`, `05_schnittstellen/`, `06_projekt/`. Ohne Abgabe kein Nachweis.
+
+## Jahreskalender-Gerüst {#sec-kalender}
+
+Referenz ist das Schuljahr 2026/27 (Beginn Mo 14.09.2026, Schulschluss Fr 09.07.2027);
+die W-Nummern bleiben, die Daten verschieben sich jährlich um ±1–2 Wochen. 43
+Kalenderwochen, davon 19 Unterrichtswochen je Semester.
+
+| Woche | Zeitraum | Besonderheit |
+|---|---|---|
+| W1 | 14.–18.09. | Schulbeginn |
+| W7 | 26.–30.10. | Herbstferien, Nationalfeiertag |
+| W8 | 02.–06.11. | Allerseelen (Mo frei) |
+| W15 | 21.–25.12. | Weihnachtsferien ab 24.12. (3 Unterrichtstage → Puffer) |
+| W16–W17 | 28.12.–08.01. | Weihnachtsferien (bis Mi 06.01.) |
+| W23 | 15.–19.02. | Semesterferien (Ende 1. Halbjahr) |
+| W27 | 15.–19.03. | Landesfeiertag (Fr) |
+| W28 | 22.–26.03. | Osterferien |
+| W29 | 29.03.–02.04. | Osterferien bis Mo |
+| W34 | 03.–07.05. | Christi Himmelfahrt (Do) |
+| W36–W37 | Mai | Pfingstmontag, Fronleichnam |
+| W43 | 05.–09.07. | Schulschluss, Zeugnis |
+
+## 5. Semester — KM 5 (3. Klasse) {#sec-sem5}
+
+**Lehrstoff:** Betriebssysteme (Konfiguration, Installation, Wartung) · Programmiersprachen
+(Dateiverwaltung) · Web (statische HTML-Seiten, Grafikformate, CSS).
+
+| W | Lehrplan-Stichwort | Übung (hands-on) | Nachweis |
+|---|---|---|---|
+| W1 | Betriebssysteme: Aufgaben, Aufbau, Client vs. Server | **Systeminventar:** eigenen PC mit `Get-ComputerInfo`, `lscpu`, `free -h` erfassen; begründen, warum er Client ist | `01_os/inventar.md` |
+| W2 | Betriebssysteme: **Installation** (Client) | **Linux installieren:** WSL2 mit Ubuntu einrichten, Benutzer anlegen, Erstkonfiguration | Screenshot + `uname -a` |
+| W3 | Betriebssysteme: **Konfiguration** — Benutzer, Gruppen, Rechte | **Rechte-Labor:** 6 Dateien mit 400/600/644/700/755/777, Zugriff als anderer Benutzer prüfen | `rechte.md` mit `ls -l`-Deutung |
+| W4 | Betriebssysteme: **Konfiguration** — Windows-Konten, UAC, Freigaben | **Konten-Labor:** Standard- und Adminkonto, UAC-Verhalten, Ordnerfreigabe im Schulnetz; Vergleich mit Linux | Screenshots + Vergleichstabelle · **Test Nr. 1** |
+| W5 | Betriebssysteme: **Konfiguration** — Datenträger, Dateisysteme, Partitionen | **USB-Stick teilen:** 2 Partitionen (exFAT + ext4), ext4 in WSL mounten, Daten hin und zurück | `lsblk`/`mount`-Ausgabe |
+| W6 | Betriebssysteme: **Konfiguration** — Geräte und Treiber | **Gerät anbinden:** USB-Seriell-Treiber installieren, ESP32 als `COMx` und `/dev/ttyUSB0` nachweisen | Screenshot beider Sichten |
+| W7 | **Herbstferien** | — | — |
+| W8 | Betriebssysteme: **Dienste** — Prozesse, Dienste, Autostart | **Prozess-Labor:** `Get-Process` vs. `ps aux`, Prozess beenden, Dienst starten/stoppen, Autostart abschalten | Prozessbaum + Dienststatus |
+| W9 | Betriebssysteme: **Dienste** — serverseitig einrichten | **Dienst aufsetzen:** SSH-Dienst in WSL aktivieren, Ordner per `http.server` ausliefern, Zugriff vom PC | Request-Log + Zugriffsnachweis |
+| W10 | Betriebssysteme: **Wartung** — Updates, Backup, Wiederherstellung | **Sicherung mit Restore-Beweis:** Backup per `tar`/`robocopy`, rückspielen, Integrität per `sha256sum` | Backup- und Restore-Protokoll |
+| W11 | Programmiersprachen: **Dateiverwaltung** — Text schreiben und lesen | **Messreihe schreiben:** Python-Skript schreibt 1000 CSV-Zeilen und liest sie zurück | Skript + CSV + Kontrolle |
+| W12 | Programmiersprachen: **Dateiverwaltung** — strukturierte Daten | **Konfiguration aus Datei:** Werte aus `config.json` lesen, Werte zurückschreiben, defekte Datei abfangen | Skript + 3 Fehlerfälle |
+| W13 | Programmiersprachen: **Dateiverwaltung** — Datenstrukturen speichern | **Liste/Dictionary persistieren:** Messwerte als Liste im Programm, als JSON auf Platte, wieder einlesen | Vorher/nachher-Vergleich |
+| W14 | Programmiersprachen: **Dateiverwaltung** — Pfade, Ordner, Fehler | **Datei-Werkzeug:** Skript sortiert, kopiert und benennt Messdateien um, prüft Existenz und Rechte | Skript + Testläufe |
+| W15 | Puffer (3 Unterrichtstage vor Weihnachten) | **Nachhol- und Reparaturwoche:** offene Nachweise aus W1–W14 schließen | vollständiger Ordner |
+| W16–W17 | **Weihnachtsferien** | — | — |
+| W18 | Web: **statische HTML-Seiten** — Grundgerüst | **Seite bauen:** Überschriften, Absätze, Listen, Tabellen mit Messwerten, Links, Validator prüfen | `03_web/seite.html` |
+| W19 | Web: **Grafikformate** | **Bilder einbinden:** PNG, JPEG, SVG, WebP derselben Grafik; Dateigröße und Qualität vergleichen; Alt-Texte | Vergleichstabelle + `assets/` |
+| W20 | Web: **CSS** — Selektoren, Box-Modell, Farben, Schrift | **Gestalten:** einheitliches Farb- und Schriftsystem auf die Seite aus W18 anwenden | `style.css` + Screenshot |
+| W21 | Web: **CSS** — Layout und Benutzerfreundlichkeit | **Layout:** Grid/Flex, Media Query, Kontrast und Fokus prüfen (DevTools, 360/1280 px) | 2 Screenshots + Kontrastwerte |
+| W22 | Web: Abschluss — „benutzerfreundlich gestalten" | **Bewertete Abgabe:** vollständige statische Seite mit Tabelle, Bildern, CSS, responsiv; 3-Minuten-Vorstellung | Abgabe + Kurzpräsentation |
+
+**UE-Bilanz 5. Semester:** Betriebssysteme 9 Wochen (18 UE) · Dateiverwaltung 4 Wochen
+(8 UE) · Web 5 Wochen (10 UE) · Puffer 1 Woche (2 UE) = 38 UE.
+
+## 6. Semester — KM 6 (3. Klasse) {#sec-sem6}
+
+**Lehrstoff:** Hardwarenahe Programmierung (Software zur Ansteuerung von
+Peripheriekomponenten) · Web (Client-Server-Technologie).
+
+Ab W31 wird der ESP32 zum Webserver: Er liefert die Seiten aus dem 5. Semester aus,
+stellt Messwerte als JSON bereit und nimmt Schaltbefehle entgegen. Der PC bleibt Client
+und protokolliert (W35).
+
+| W | Lehrplan-Stichwort | Übung (hands-on) | Nachweis |
+|---|---|---|---|
+| W24 | Peripherie: Projekt aufsetzen, erste Ausgabe | **Blink:** PlatformIO-Projekt, Board flashen, LED blinkt, Board-Info über die serielle Schnittstelle | `04_mc/blink/` + Screenshot |
+| W25 | Peripherie: **digitale Eingabe** | **Taster:** Pull-up/Pull-down, Entprellen, LED folgt Taste; Vorwiderstand berechnet und gemessen | Schaltplan + Foto + Code |
+| W26 | Peripherie: **Analogwert erfassen** | **Potentiometer:** Rohwert und Spannung ausgeben, Kennlinie über den Drehbereich aufnehmen | Tabelle + Plot |
+| W27 | Peripherie: **Ausgang modulieren** | **Dimmen:** PWM 0–100 %, Mittelwert je Stufe mit Multimeter messen | Wertetabelle + Messkurve |
+| W29 | Peripherie: **digitaler Sensor am Bus** | **DS18B20:** 1-Wire anschließen (4,7 kΩ), ROM-Adresse auslesen, Temperatur lesen | Messreihe + Adressausgabe · **Test Nr. 3** |
+| W30 | Peripherie: Abschluss | **Bewertete Abgabe:** Sensorwert erfassen, auf LED/Buzzer reagieren lassen, Fehlerfall „Sensor fehlt" | Abgabe + Fehlerprotokoll |
+| W31 | Client-Server: **Grundbegriffe** | **Beobachten:** HTTP-Anfrage im Browser mit DevTools verfolgen, Antwort mit `curl` abrufen, IP und Port erklären | Request-/Response-Dump |
+| W32 | Client-Server: **serverseitig** — statische Seite | **ESP32 als Server:** WLAN verbinden, Seite aus W18 ausliefern, im Schulnetz vom Handy öffnen | Screenshot Handy |
+| W33 | Client-Server: **serverseitig** — Parameter | **Zustand ändern:** Button/Formular, GET-Parameter, LED schalten, Status zurückmelden | Video + Code |
+| W34 | Client-Server: **serverseitig** — Daten bereitstellen | **JSON-Endpunkt:** Sensorwert als JSON, Konfiguration lesbar und schreibbar | `curl`-Protokoll + JSON |
+| W35 | Client-Server: **clientseitig** | **Client schreiben:** Python-Skript am PC fragt den ESP32 ab und protokolliert die Antworten | Skript + Logdatei |
+| W36 | Client-Server: **mehrere Clients, Fehlerfälle** | **Robustheit:** 3 gleichzeitige Clients, Server-Log mit Zeitstempel, Verhalten bei Abbruch | Log-Auswertung |
+| W37 | Client-Server: Abschluss | **Bewertete Abgabe:** Server mit zwei Endpunkten + Client-Skript, Inbetriebnahme dokumentiert | Abgabe + Testprotokoll · **Test Nr. 4** |
+| W38 | Peripherie + Server: **Werte anzeigen** | **Integration:** Sensortemperatur im Browser anzeigen, Aktualisierung per Abfrage | Video (10 s) |
+| W39 | Peripherie + Server: **Aktor schalten** | **Integration:** LED/Buzzer über Browser bedienen, Rückmeldung des Zustands | Code + Nachweis |
+| W40 | Peripherie + Server: **Grenzen** | **Messreihe:** Abfragerate erhöhen bis Fehler/Latenz auftreten, Grenze dokumentieren | Messprotokoll |
+| W41 | Peripherie + Server: **Gesamtaufbau** | **Station aufbauen:** Sensor + Aktor + Server auf Breadboard, saubere Verkabelung | Foto + Abnahmeliste |
+| W42 | Ansteuerung + Client-Server: Abschluss | **Demo:** 5-Minuten-Vorstellung je Team, Review-Bogen für ein anderes Team | Demo + Review-Bögen |
+| W43 | Jahresabschluss | **Wiederholung:** Fragekarten zu allen Bereichen des 5./6. Semesters, Lückenliste | Lückenliste |
+
+**UE-Bilanz 6. Semester:** Peripherie 6 Wochen (12 UE) · Client-Server 7 Wochen (14 UE) ·
+Integration 4 Wochen (8 UE) · Abschluss/Demo 2 Wochen (4 UE) = 38 UE.
+
+## 7. Semester — KM 7 (4. Klasse) {#sec-sem7}
+
+**Lehrstoff:** Schnittstellenkommunikation zwischen Systemen, Datenerfassung.
+**Lehraufgabe zusätzlich:** Software erstellen, **in Betrieb nehmen, testen und
+dokumentieren**.
+
+| W | Lehrplan-Stichwort | Übung (hands-on) | Nachweis |
+|---|---|---|---|
+| W1 | Software für MC **erstellen** — Ausgangslage | **Aufnehmen:** bestehenden Code sichten, Build reproduzieren, Aufgabenliste für das Semester | Build-Log + Aufgabenliste |
+| W2 | Software für MC **erstellen** — Struktur | **Modularisieren:** Code in Treiber-, Logik- und Kommunikationsmodul trennen, Fehlercodes einführen | Diff + lauffähiger Build |
+| W3 | Software **testen** | **Selbsttest beim Start:** Sensor, WLAN, Flash prüfen; 4 Fehlerfälle provozieren | Testprotokoll |
+| W4 | Software **dokumentieren** | **Doku anlegen:** README, Pinbelegung, Kommentare im Code, Known Issues | Doku im Abgabeordner · **Test Nr. 1** |
+| W5 | **Schnittstellenkommunikation:** Protokoll | **Frame entwerfen:** Startzeichen, Nutzdaten, Prüfsumme, Fehlerfälle; Spezifikation auf einer Seite | Spezifikation + Implementierung |
+| W6 | **Schnittstellenkommunikation zwischen Systemen** | **Board zu Board:** Sender/Empfänger über UART, 10 Hz, Log auf beiden Seiten | Logs + Code |
+| W7 | **Herbstferien** | — | — |
+| W8 | Schnittstellen: **Fehlerfälle** | **Fehlerinjektion:** Leitung trennen, Baudrate verstellen, Prüfsumme verfälschen; Reaktion protokollieren | Fehlerprotokoll |
+| W9 | Schnittstellen: **System ≠ nur Mikrocontroller** | **PC als zweites System:** ESP32 ↔ PC über USB-Serial, Daten am PC mitschreiben | Mitschnitt + Auswertung |
+| W10 | **Datenerfassung:** Abtastung | **Abtastrate:** Messreihe mit 0,5/1/5 Hz, Einfluss auf Kurve und Dateigröße zeigen | 3 Kurven + Deutung |
+| W11 | **Datenerfassung:** Zeitstempel und Speicherung | **Log schreiben:** Werte mit Zeitstempel in CSV auf dem Gerät, Download auf den PC | CSV + Download-Nachweis |
+| W12 | **Datenerfassung:** Auswertung | **Auswerten:** Mittelwert, Streuung, Ausreißer, Diagramm mit Python aus der CSV | Auswertungsskript + Plot |
+| W13 | **Datenerfassung:** Kalibrierung | **Kalibrieren:** DS18B20 gegen Eiswasser, Offset bestimmen, korrigierte Reihe ausgeben | Kalibrierprotokoll · **Test Nr. 2** |
+| W14 | **Datenerfassung über Netzwerk** | **Übertragung:** Messwerte per HTTP an den PC senden, dort in dieselbe Auswertung geben | Skript + Vergleich der Reihen |
+| W15 | Puffer (3 Unterrichtstage vor Weihnachten) | **Nachholwoche:** offene Nachweise W1–W14 | vollständiger Ordner |
+| W16–W17 | **Weihnachtsferien** | — | — |
+| W18 | Software **in Betrieb nehmen** | **Inbetriebnahmeprotokoll:** Schritt-für-Schritt-Aufbau, Prüfpunkte, Messwerte, Freigabe | Protokoll |
+| W19 | **Softwaredokumentation** im MC-Projekt | **Doku vervollständigen:** Schnittstellen, Zustandsdiagramm, Testfälle, Änderungsliste | Doku-Paket |
+| W20 | **Testen** systematisch | **Testfälle:** 8 Testfälle aus der Spezifikation ableiten und abarbeiten | Testfall-Tabelle mit Ergebnis |
+| W21 | **Schnittstellen + Datenerfassung** zusammen | **Zwei Systeme + PC:** Board A misst, Board B zeigt, PC protokolliert | Aufbau + 3 Logs |
+| W22 | Semesterabschluss | **Bewertete Abgabe:** System aus W21 mit Doku vorstellen (5 min) | Abgabe + Präsentation |
+
+**UE-Bilanz 7. Semester:** Software erstellen/testen/dokumentieren 4 Wochen (8 UE) ·
+Schnittstellenkommunikation 4 Wochen (8 UE) · Datenerfassung 5 Wochen (10 UE) ·
+Puffer 1 Woche · Inbetriebnahme/Doku/Abschluss 5 Wochen (10 UE) = 38 UE.
+
+## 8. Semester — KM 8 (4. Klasse) {#sec-sem8}
+
+**Lehrstoff:** Projektmanagement, Softwaredokumentation.
+**Lehraufgabe:** „Methoden der Softwareentwicklung anwenden sowie diese dokumentieren."
+Die Fachschule schließt mit Abschlussarbeit und Abschlussprüfung — das Projekt dieses
+Semesters ist dafür der natürliche Träger.
+
+| W | Lehrplan-Stichwort | Übung (hands-on) | Nachweis |
+|---|---|---|---|
+| W24 | **Projektmanagement:** Projektdefinition | **Anforderungsheft:** Ziel, Funktionen, Nicht-Ziele, Abnahmekriterien für das Abschlussprojekt | Lastenheft v1 |
+| W25 | **Projektmanagement:** Planung | **Plan erstellen:** Phasen, Arbeitspakete, Termine, Meilensteine, Aufwandsschätzung | Projektplan |
+| W26 | **Projektmanagement:** Steuerung | **Steuern:** Fortschritt erfassen, Änderung beantragen und einarbeiten, Risikoliste führen | Wochenbericht + Änderungsliste |
+| W27 | **Projektmanagement:** Änderungen nachvollziehen | **Versionierung:** Git lokal, Branch, `git diff` als Review, Stand taggen | Diff + Review-Notiz · **Test Nr. 3** |
+| W28 | **Osterferien** | — | — |
+| W29 | **Softwaredokumentation:** Architektur | **Diagramme:** Block-, Zustands- und Sequenzdiagramm zum eigenen Projekt | 3 Diagramme |
+| W30 | **Softwaredokumentation:** Schnittstellen und Aufbau | **Technische Doku:** Pinbelegung, Schaltplan, Schnittstellenbeschreibung, Datenformat | Doku-Kapitel |
+| W31 | **Softwaredokumentation:** Benutzer und Inbetriebnahme | **Anleitung schreiben:** Aufbau, Start, Bedienung; Fremdtest durch ein anderes Team | Anleitung + Rückmeldungen |
+| W32 | **Methoden anwenden** — Umsetzung I | **Arbeitspakete abarbeiten:** Kernfunktion fertigstellen, Testfälle dazu schreiben | Fortschrittsbericht |
+| W33 | **Methoden anwenden** — Umsetzung II | **Zwischenpräsentation (10 min)** mit Fragen, Plan anpassen | Präsentation + Plan-Update |
+| W34 | **Methoden anwenden** — Umsetzung III | **Fertigstellen:** Restfunktionen, Fehlerliste abarbeiten | Fehlerliste |
+| W35 | **Methoden anwenden** — Abnahme | **Abnahmetest:** Testfälle aus dem Lastenheft durchführen, Protokoll ausfüllen | Abnahmeprotokoll |
+| W36 | **Softwaredokumentation:** Testprotokoll | **Doku schließen:** Testprotokoll, Änderungsliste, Known Issues, Fazit | Doku-Paket v1 |
+| W37 | **Softwaredokumentation:** Endfertigung | **Abgabepaket:** PDF erzeugen, Stand taggen, Portfolio-Ordner vollständig | Abgabe (vollständig) |
+| W38 | **Projektmanagement:** Präsentation | **Abschlusspräsentation Teil 1** (10 min + 5 min Fragen) | Bewertungsbogen |
+| W39 | **Projektmanagement:** Präsentation | **Abschlusspräsentation Teil 2** + Ausstellung/Demo | Bewertungsbogen |
+| W40 | Wiederholung KM 5–KM 8 | **Repetitorium:** Fragenkatalog zu allen Bereichen, gegenseitige Abfrage | Karteikarten |
+| W41 | Prüfungsvorbereitung | **Fachgespräch simulieren:** 15 min, zwei Durchgänge pro Person | Feedbackbogen |
+| W42 | Abschluss | **Einzelgespräche:** Portfolio-Sichtung, Bewertung, Ausblick | Bewertungsblatt |
+| W43 | Schulschluss | **Zeugnis und Ausblick:** Wege nach der Fachschule, Feedback zum Unterricht | Feedbackbogen |
+
+**UE-Bilanz 8. Semester:** Projektmanagement 4 Wochen (8 UE) · Softwaredokumentation
+3 Wochen (6 UE) · Umsetzung/Abnahme 6 Wochen (12 UE) · Präsentation 2 Wochen (4 UE) ·
+Wiederholung/Prüfung 4 Wochen (8 UE) = 38 UE.
+
+## Außerhalb des Lehrplans {#sec-ausserhalb}
+
+Diese Themen standen in früheren Konzepten bzw. wären naheliegend, sind aber **nicht**
+Lehrstoff des B.3 und deshalb aus dem Wochenplan entfernt. Sie taugen als Vertiefung,
+Zusatzaufgabe oder Inhalt des Wahlfachs — nicht als Pflichtstoff:
+
+| Thema | Warum nicht im Plan |
+|---|---|
+| Peer-to-Peer als Architekturentwurf, Bus/Broadcast-Vergleich | Lehrstoff fordert „Schnittstellenkommunikation zwischen Systemen", nicht den Architekturvergleich |
+| Domäne, Active Directory, Serverrollen | Lehrstoff sagt „wesentliche Dienste", nicht Verzeichnisdienste |
+| OTA-Update, Signatur, Token-Authentifizierung | Sicherheitskonzepte sind im B.3 nicht genannt |
+| Kanban/Sprint-Rollen, Burndown | Lehrstoff nennt „Projektmanagement"; ein einfacher Projektplan genügt |
+| Ausbaustufen A1–A9, Leitprojekt „Sensorstation" als Struktur | war Konzept-Ebene; der Lehrplan liefert die Struktur |
+| Datenblatt-Elektronik (Strapping-Pins, Linearitätsfehler, MC-Vergleich) | im B.3 nicht genannt (dort nur „Peripheriekomponenten") |
+
+**Konsequenz für die Gliederung des Skriptums:** ein Teil pro Kompetenzmodul
+(5.–8. Semester), darin ein Kapitel pro Bereich: Betriebssysteme · Dateiverwaltung ·
+HTML und CSS · Peripherie am Mikrocontroller · Client-Server-Technologie ·
+Schnittstellen und Datenerfassung · Projektmanagement · Softwaredokumentation.
+Die bisherige Themenliste (1.1–5.5) ordnet nach Stichworten und nicht nach Lehrplan;
+sie kann als Stichwortverzeichnis weiterlaufen, sollte aber nicht die Kapitelstruktur
+bestimmen.
+
+## Material {#sec-material}
+
+| Bereich | Hardware/Software |
+|---|---|
+| Betriebssysteme | Schüler-PC mit Windows 11, WSL2-Ubuntu, USB-Stick 16 GB |
+| Dateiverwaltung, Web | VS Code, Browser mit DevTools, Python |
+| Mikrocontroller | ESP32-DevKit (1 pro Person), Breadboard, Jumper, LEDs + Widerstände, Taster, Potentiometer |
+| Sensor | DS18B20 + 4,7 kΩ Pull-up |
+| Messmittel | Digitalmultimeter; Oszilloskop oder Logikanalysator für W19 und W20 (7. Semester) |
+| Zweitsystem | zweites ESP32 pro Team (W6, W21 im 7. Semester) |
+| Abgabe | MS Teams: ein Kanal pro Semester, eine Aufgabe pro Woche |
+
+## Offene Punkte {#sec-offen}
+
+1. **Erster Durchgang:** mit dem 5. Semester beginnen (3. Klasse) oder zuerst das
+   7./8. Semester (Abschlussarbeit) ausbauen?
+2. **Zusatzhardware:** Servo/Buzzer für W30 im 6. Semester und Oszilloskop für W19 im
+   7. Semester vorhanden — oder Ersatzübung (Multimeter, Logikanalysator)?
+3. **Teams-Vorlage:** Wer legt Kanäle und die ~76 Wochenaufgaben an?
+4. **Bewertungsschlüssel:** 40/25/35 gegen die schulische Übereinkunft prüfen.

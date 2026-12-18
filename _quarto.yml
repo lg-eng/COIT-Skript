@@ -7,18 +7,37 @@ tbl-cap-location: bottom
 lang: de
 book:
     title: "COIT-Skript"
-    author: "Leopold Götsch"
+    author: "An AI assisted human"
     date: today
     downloads: [pdf, docx]
     repo-url: "https://github.com/lg-eng/COIT-Skript"
+    # "Problem melden" auf jeder Seite (Link auf <repo-url>/issues/new)
+    repo-actions: [issue]
+    repo-branch: main
+    repo-link-target: _blank
     cookie-consent:
       type: express
+    # KI-Hinweis als Fußzeile auf jeder Seite
+    page-footer:
+      center: "Dieses Skriptum wurde mit KI-Unterstützung erstellt. Angaben und Beispiele vor der Verwendung fachlich prüfen."
+      border: true
     chapters:
     - index.qmd
-    - inhalte.qmd
-    #- Logik/KombinatorischeLogik/01.05_BoolscheAlgebra.qmd
-    #- GET/KnotenSpannungsAnalyse.qmd
 
+    - part: "5. Semester — Betriebssysteme"
+      chapters:
+        - Betriebssysteme/05.01_Betriebssysteme.qmd
+
+    - part: "6. Semester — Peripherie am Mikrocontroller"
+      chapters:
+        - Mikrocontroller/06.01_Aufbau_des_Mikrocontrollers.qmd
+        - Mikrocontroller/06.02_Speicher_des_ESP32.qmd
+
+    - part: Anhang/xx_Appendix.qmd
+      chapters:
+        - Anhang/xx_Lehrstoffverteilung.qmd
+        - Anhang/xx_Outline.qmd
+        - Anhang/xx_Inhalte_Altstand.qmd
 
 bibliography: references.bib
 csl: diabetologia.csl
@@ -44,14 +63,9 @@ format:
     default-image-extension: svg
     echo: false
 
-downloads: [pdf,docx]
 sidebar:
     pinned: true
-    
+
 execute:
 #    echo: false
     output: true
-    
- 
-
-

@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" width="1000" height="600" role="img">
+  <title>Blockbild eines Mikrocontrollers</title>
+  <desc>Zentraleinheit, Flash, NVS/EEPROM und SRAM oben, verbunden über den internen Bus mit I/O-Ports, Analog-Digital-Wandler, Timer/Zähler, Interrupt-Controller und den seriellen Schnittstellen UART/USB, I2C, SPI, 1-Wire und CAN.</desc>
+  <style>
+    .box  { fill: #ffffff; stroke: #333333; stroke-width: 2; }
+    .fill { fill: #eef2f7; stroke: #333333; stroke-width: 2; }
+    .wire { stroke: #333333; stroke-width: 2; fill: none; }
+    .bus  { stroke: #333333; stroke-width: 6; fill: none; }
+    .chip { fill: none; stroke: #8a8a8a; stroke-width: 2; stroke-dasharray: 9 6; }
+    text  { font-family: Helvetica, Arial, sans-serif; fill: #111111; }
+    .h    { font-size: 15px; font-weight: bold; text-anchor: middle; }
+    .t    { font-size: 13px; text-anchor: middle; }
+    .s    { font-size: 12px; fill: #333333; text-anchor: middle; }
+    .n    { font-size: 12px; fill: #555555; }
+  </style>
+
+  <rect x="0" y="0" width="1000" height="600" fill="#ffffff"/>
+
+  <!-- Chipgrenze -->
+  <rect class="chip" x="12" y="34" width="976" height="478" rx="8"/>
+  <text class="n" x="20" y="26">Mikrocontroller — alles innerhalb der gestrichelten Linie liegt auf einem Chip</text>
+
+  <!-- obere Reihe: Zentraleinheit, Flash, NVS, SRAM -->
+  <rect class="box" x="28" y="54" width="290" height="216"/>
+  <text class="h" x="173" y="80">Zentraleinheit (CPU)</text>
+  <rect class="box" x="42" y="94" width="124" height="56"/>
+  <text class="t" x="104" y="127">Steuerwerk</text>
+  <rect class="box" x="180" y="94" width="124" height="56"/>
+  <text class="t" x="242" y="127">Rechenwerk</text>
+  <rect class="box" x="42" y="164" width="262" height="92"/>
+  <text class="t" x="173" y="186" font-weight="bold">Register</text>
+  <text class="s" x="173" y="210">Akkumulator, Steuerregister</text>
+  <text class="s" x="173" y="232">Befehlszähler, Statusbits</text>
+
+  <rect class="box" x="340" y="54" width="160" height="216"/>
+  <text class="h" x="420" y="80">Flash</text>
+  <text class="s" x="420" y="112">Programm:</text>
+  <text class="s" x="420" y="134">Initialisierung</text>
+  <text class="s" x="420" y="155">loop()</text>
+  <text class="s" x="420" y="176">Unterprogramme</text>
+  <text class="s" x="420" y="197">Konstanten, Texte</text>
+
+  <rect class="box" x="522" y="54" width="160" height="216"/>
+  <text class="h" x="602" y="80">NVS / EEPROM</text>
+  <text class="s" x="602" y="112">Systemparameter</text>
+  <text class="s" x="602" y="134">Kalibrierwerte</text>
+  <text class="s" x="602" y="156">Zähler</text>
+  <text class="s" x="602" y="184">dauerhaft</text>
+  <text class="s" x="602" y="202">gespeicherte Daten</text>
+
+  <rect class="box" x="704" y="54" width="256" height="216"/>
+  <text class="h" x="832" y="80">SRAM</text>
+  <text class="s" x="832" y="114">temporär gespeicherte Daten</text>
+  <text class="s" x="832" y="140">globale Variablen</text>
+  <text class="s" x="832" y="166">Stack, Heap</text>
+
+  <!-- interner Bus -->
+  <line class="wire" x1="173" y1="270" x2="173" y2="310"/>
+  <line class="wire" x1="420" y1="270" x2="420" y2="310"/>
+  <line class="wire" x1="602" y1="270" x2="602" y2="310"/>
+  <line class="wire" x1="832" y1="270" x2="832" y2="310"/>
+  <line class="bus" x1="60" y1="310" x2="940" y2="310"/>
+  <text class="h" x="511" y="302">interner Bus</text>
+
+  <!-- untere Reihe: Peripherie und Schnittstellen -->
+  <line class="wire" x1="118" y1="310" x2="118" y2="340"/>
+  <line class="wire" x1="309" y1="310" x2="309" y2="340"/>
+  <line class="wire" x1="500" y1="310" x2="500" y2="340"/>
+  <line class="wire" x1="691" y1="310" x2="691" y2="340"/>
+  <line class="wire" x1="882" y1="310" x2="882" y2="340"/>
+
+  <rect class="box" x="30" y="340" width="176" height="152"/>
+  <text class="h" x="118" y="366">I/O-Ports</text>
+  <text class="s" x="118" y="392">Digitale Ein-/Ausgabe</text>
+  <text class="s" x="118" y="416">PWM für Helligkeit,</text>
+  <text class="s" x="118" y="436">Drehzahl, Tonhöhe</text>
+
+  <rect class="box" x="221" y="340" width="176" height="152"/>
+  <text class="h" x="309" y="366">Analog-</text>
+  <text class="h" x="309" y="386">Digital-Wandler</text>
+  <text class="s" x="309" y="414">0 bis 3,3 V</text>
+  <text class="s" x="309" y="436">12 Bit, 0 bis 4095</text>
+
+  <rect class="box" x="412" y="340" width="176" height="152"/>
+  <text class="h" x="500" y="366">Timer / Zähler</text>
+  <text class="s" x="500" y="392">Zeitbasis für</text>
+  <text class="s" x="500" y="414">millis(), PWM,</text>
+  <text class="s" x="500" y="436">periodische Abläufe</text>
+
+  <rect class="box" x="603" y="340" width="176" height="152"/>
+  <text class="h" x="691" y="366">Interrupt-</text>
+  <text class="h" x="691" y="386">Controller</text>
+  <text class="s" x="691" y="414">unterbricht das</text>
+  <text class="s" x="691" y="436">laufende Programm</text>
+
+  <rect class="fill" x="794" y="340" width="176" height="152"/>
+  <text class="h" x="882" y="366">Serielle</text>
+  <text class="h" x="882" y="386">Schnittstellen</text>
+  <text class="s" x="882" y="410">UART / USB</text>
+  <text class="s" x="882" y="429">I²C</text>
+  <text class="s" x="882" y="448">SPI</text>
+  <text class="s" x="882" y="467">1-Wire</text>
+  <text class="s" x="882" y="486">CAN</text>
+
+  <!-- Anschlüsse nach außen -->
+  <defs>
+    <marker id="pfeil" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#333333"/>
+    </marker>
+  </defs>
+  <line class="wire" x1="118" y1="492" x2="118" y2="532" marker-end="url(#pfeil)"/>
+  <text class="s" x="118" y="552">LED, Taster, Aktor</text>
+  <line class="wire" x1="309" y1="492" x2="309" y2="532" marker-end="url(#pfeil)"/>
+  <text class="s" x="309" y="552">Potentiometer, Sensor</text>
+  <line class="wire" x1="882" y1="492" x2="882" y2="532" marker-end="url(#pfeil)"/>
+  <text class="s" x="882" y="552">USB: Programmiergerät,</text>
+  <text class="s" x="882" y="570">Serial Monitor · 1-Wire: DS18B20</text>
+</svg>
